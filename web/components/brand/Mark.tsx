@@ -21,7 +21,7 @@ export function Mark({
         <path d="M108.8 67.16 A34 34 0 0 1 129.44 117" stroke={blue} />
         <path d="M129.44 117 A34 34 0 0 1 73.95 121.86" stroke="#E5A23A" />
         <path d="M73.95 121.86 A34 34 0 0 1 83 70.56" stroke="#D9482B" />
-        {closed ? <path className="mark-gap" d="M83 70.56 A34 34 0 0 1 108.8 67.16" stroke={dot} /> : null}
+        {closed ? <path className="mark-gap" pathLength={1} d="M83 70.56 A34 34 0 0 1 108.8 67.16" stroke={dot} /> : null}
       </g>
       {closed ? null : <circle cx="100" cy="66" r="5" fill={dot} />}
     </svg>

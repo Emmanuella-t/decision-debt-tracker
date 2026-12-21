@@ -3,6 +3,7 @@
 import { HeatBar, heatTextColor } from "../ui/Heat";
 import { Why } from "../ui/Why";
 import { Late } from "../ui/Late";
+import { ResolveMoment } from "./ResolveMoment";
 import { ArrowLeft } from "lucide-react";
 import Link from "next/link";
 import { useId, useMemo, useRef, useState } from "react";
@@ -67,6 +68,7 @@ export function DecisionDetail({ id }: { id: string }) {
   const [tab, setTab] = useState<Tab>("Overview");
   const [editing, setEditing] = useState(false);
   const [resolving, setResolving] = useState(false);
+  const [justResolved, setJustResolved] = useState<number | null>(null);
   const [reopening, setReopening] = useState(false);
   const [clearing, setClearing] = useState<string | null>(null);
   const [evidenceTarget, setEvidenceTarget] = useState<EvidenceTarget>(null);
@@ -230,7 +232,9 @@ export function DecisionDetail({ id }: { id: string }) {
             </div>
           </div>
           <div className="w-full sm:w-56">
-            {resolved ? (
+            {resolved && justResolved !== null ? (
+              <ResolveMoment from={justResolved} />
+            ) : resolved ? (
               <p className="text-sm text-muted">Made. No longer adds debt.</p>
             ) : score?.scored ? (
               <>
@@ -463,7 +467,14 @@ export function DecisionDetail({ id }: { id: string }) {
       </section>
 
       {editing ? <DecisionWizard open decision={decision} onClose={() => setEditing(false)} /> : null}
-      {resolving ? <ResolveDialog decision={decision} onClose={() => setResolving(false)} resolve={resolveDecision} /> : null}
+      {resolving ? (
+        <ResolveDialog
+          decision={decision}
+          onClose={() => setResolving(false)}
+          onResolved={() => setJustResolved(score?.scored ? score.debt : 0)}
+          resolve={resolveDecision}
+        />
+      ) : null}
       {reopening ? <ReopenDialog decision={decision} onClose={() => setReopening(false)} reopen={reopenDecision} /> : null}
       {clearing ? <ClearBlockerDialog decision={decision} blockerId={clearing} onClose={() => setClearing(null)} save={save} /> : null}
       {evidenceTarget ? (
@@ -907,10 +918,12 @@ function HistoryPanel({ decision }: { decision: Decision }) {
 function ResolveDialog({
   decision,
   onClose,
+  onResolved,
   resolve,
 }: {
   decision: Decision;
   onClose: () => void;
+  onResolved: () => void;
   resolve: ReturnType<typeof useAppState>["resolveDecision"];
 }) {
   const [submissionId] = useState(() => crypto.randomUUID());
@@ -930,6 +943,7 @@ function ResolveDialog({
     setSaving(true);
     try {
       resolve(decision.id, { resolvedDate, outcome, closeBlockers }, submissionId);
+      onResolved();
       onClose();
     } catch (caught) {
       setSaving(false);

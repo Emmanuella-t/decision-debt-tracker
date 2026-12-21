@@ -172,3 +172,24 @@ describe("heat bar", () => {
     expect(screen.getByText("Not scored yet")).toBeTruthy();
   });
 });
+
+describe("resolve moment and Why", () => {
+  it("announces the made decision and draws the closed ring", async () => {
+    const { ResolveMoment } = await import("../decisions/ResolveMoment");
+    const { container } = render(<ResolveMoment from={63} />);
+    expect(screen.getByRole("status").textContent).toContain("Decided. The score of 63 no longer adds debt.");
+    expect(container.querySelector(".mark-gap")).toBeTruthy();
+    expect(container.querySelector("circle")).toBeNull();
+  });
+
+  it("keeps the explanation hidden until asked for", async () => {
+    const { Why } = await import("../ui/Why");
+    render(<Why name="Why this order?">Days past target, then score, then impact.</Why>);
+    const button = screen.getByRole("button", { name: "Why this order?" });
+    expect(button.getAttribute("aria-expanded")).toBe("false");
+    expect(screen.queryByText("Days past target, then score, then impact.")).toBeNull();
+    fireEvent.click(button);
+    expect(button.getAttribute("aria-expanded")).toBe("true");
+    expect(screen.getByText("Days past target, then score, then impact.")).toBeTruthy();
+  });
+});
