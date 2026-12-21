@@ -2,7 +2,7 @@
 
 import { useRouter } from "next/navigation";
 import { useId, useState } from "react";
-import { ArrowRight } from "lucide-react";
+import { ArrowRight, Lock } from "lucide-react";
 import { QUICK_START_CHOICES } from "../../lib/blockers";
 import { TITLE_MAX } from "../../lib/constants";
 import { localTodayISO } from "../../lib/dates";
@@ -14,6 +14,17 @@ import { Button } from "../ui/Button";
 import { Dialog } from "../ui/Dialog";
 import { controlClass } from "../ui/Field";
 import { DecisionWizard } from "./DecisionWizard";
+
+/** Short labels for the quick-start choices. The stored blocker types come from the library, unchanged. */
+const SHORT: Record<string, string> = {
+  information: "Need more info",
+  waiting: "Waiting on someone",
+  options: "Comparing options",
+  alignment: "Not aligned yet",
+  dependency: "Blocked by a decision",
+  unsure: "Not sure",
+  nothing: "Still thinking",
+};
 
 export function QuickStart({ onClose }: { onClose: () => void }) {
   const router = useRouter();
@@ -77,12 +88,12 @@ export function QuickStart({ onClose }: { onClose: () => void }) {
           ) : null}
         </div>
 
-        <fieldset className="grid gap-2" aria-describedby={errors.choice ? `${ids}-choice-error` : undefined}>
-          <legend className="mb-2 text-base font-semibold text-ink">What&apos;s holding you up?</legend>
+        <fieldset className="grid gap-2 sm:grid-cols-2" aria-describedby={errors.choice ? `${ids}-choice-error` : undefined}>
+          <legend className="mb-2 text-base font-semibold text-ink sm:col-span-2">What&apos;s holding you up?</legend>
           {QUICK_START_CHOICES.map((item) => (
             <label
               key={item.value}
-              className={`flex min-h-11 cursor-pointer items-center gap-3 rounded-lg border px-4 py-2.5 text-sm ${choice === item.value ? "border-accent bg-accent-soft" : "border-line hover:bg-canvas"}`}
+              className={`flex min-h-11 cursor-pointer items-center gap-3 rounded-lg border px-3 py-2 text-sm ${choice === item.value ? "border-accent bg-accent-soft" : "border-line hover:bg-canvas"}`}
             >
               <input
                 type="radio"
@@ -94,7 +105,7 @@ export function QuickStart({ onClose }: { onClose: () => void }) {
                   setErrors((current) => ({ ...current, choice: undefined }));
                 }}
               />
-              <span className="text-ink">{item.label}</span>
+              <span className="text-ink">{SHORT[item.value] ?? item.label}</span>
             </label>
           ))}
           {errors.choice ? (
@@ -104,6 +115,11 @@ export function QuickStart({ onClose }: { onClose: () => void }) {
           ) : null}
         </fieldset>
 
+        <p className="-mt-2 flex items-center gap-1.5 text-sm text-muted">
+          <Lock size={14} aria-hidden="true" />
+          Saved in this browser only.
+        </p>
+
         {errors.form ? (
           <p role="alert" className="rounded-lg bg-danger-soft px-4 py-3 text-sm text-danger">
             {errors.form}
@@ -112,10 +128,10 @@ export function QuickStart({ onClose }: { onClose: () => void }) {
 
         <div className="flex flex-wrap items-center justify-between gap-3">
           <Button variant="ghost" onClick={() => setAdvanced(draftFromAnswers())}>
-            Add more details
+            More details
           </Button>
           <Button type="submit" disabled={saving}>
-            {saving ? "Saving…" : "Help me move forward"}
+            {saving ? "Saving…" : "Next step"}
             <ArrowRight className="h-4 w-4" aria-hidden="true" />
           </Button>
         </div>

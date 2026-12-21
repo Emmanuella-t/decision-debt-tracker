@@ -11,7 +11,7 @@ export function ClearSampleDialog({ onClose }: { onClose: () => void }) {
     <Dialog
       open
       title="Clear the sample team?"
-      description={`This removes its ${count} ${count === 1 ? "decision" : "decisions"} from this browser. Decisions you added yourself stay.`}
+      description={`Removes its ${count} example ${count === 1 ? "decision" : "decisions"}. Yours stay.`}
       onClose={onClose}
     >
       <div className="flex flex-wrap justify-end gap-2">

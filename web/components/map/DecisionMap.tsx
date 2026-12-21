@@ -10,6 +10,8 @@ import type { Decision } from "../../lib/types";
 import { cn } from "../../lib/cn";
 import { useAppState } from "../providers/AppState";
 import { HeatBar } from "../ui/Heat";
+import { Why } from "../ui/Why";
+import { Mark } from "../brand/Mark";
 
 type Edge = { from: string; to: string };
 type Node = { decision: Decision; computed: DecisionComputed | null; depth: number; row: number };
@@ -79,9 +81,9 @@ export function DecisionMap() {
       <div className="flex flex-wrap items-end justify-between gap-3">
         <div className="max-w-2xl">
           <h1 className="font-display text-4xl font-bold uppercase leading-none">Map</h1>
-          <p className="mt-2 text-muted">
+          <Why className="-ml-1.5" name="Where do the arrows come from?" label="How it works">
             Arrows show which decision is waiting on which. They come from blockers of the kind &ldquo;Another decision is blocking it&rdquo;.
-          </p>
+          </Why>
         </div>
         {edges.length > 0 ? (
           <button
@@ -89,17 +91,21 @@ export function DecisionMap() {
             onClick={() => setView(view === "map" ? "list" : "map")}
             className="press hidden min-h-11 items-center rounded-lg border border-line-strong bg-surface px-4 text-sm font-semibold hover:bg-canvas md:inline-flex"
           >
-            {view === "map" ? "Show as a list" : "Show as a map"}
+            {view === "map" ? "List" : "Map"}
           </button>
         ) : null}
       </div>
 
       {edges.length === 0 ? (
-        <div className="rounded-card border border-dashed border-line-strong bg-surface px-5 py-10 text-center">
-          <p className="text-lg font-semibold">No decision is waiting on another yet.</p>
-          <p className="mx-auto mt-1 max-w-lg text-muted">
+        <div className="grid justify-items-center gap-3 rounded-card border border-dashed border-line-strong bg-surface px-5 py-10 text-center">
+          <Mark size={48} />
+          <p className="text-lg font-semibold">Nothing is waiting on another decision.</p>
+          <Link href="/decisions" className="press inline-flex min-h-11 items-center rounded-lg bg-accent px-4 text-sm font-semibold text-white hover:bg-accent-strong">
+            Link decisions
+          </Link>
+          <Why name="How do I link decisions?">
             On a decision, add a blocker of the kind &ldquo;Another decision is blocking it&rdquo; and link the decision it waits on. It will show up here.
-          </p>
+          </Why>
         </div>
       ) : (
         <>
@@ -111,7 +117,7 @@ export function DecisionMap() {
           </div>
           {unlinked > 0 ? (
             <p className="text-sm text-muted">
-              {unlinked} other open {unlinked === 1 ? "decision isn't" : "decisions aren't"} linked to another, so {unlinked === 1 ? "it isn't" : "they aren't"} shown here.{" "}
+              {unlinked} unlinked, not shown.{" "}
               <Link href="/dashboard" className="font-medium text-accent underline">
                 See the board
               </Link>
@@ -205,7 +211,7 @@ function MapList({ nodes, edges }: { nodes: Node[]; edges: Edge[] }) {
               <HeatBar className="mt-2 max-w-xs" size="sm" score={node.computed?.debt ?? 0} scored={Boolean(node.computed?.scored)} />
             )}
             <p className="mt-3 text-sm text-muted">
-              {waiting.length} {waiting.length === 1 ? "decision waits" : "decisions wait"} on it:
+              {waiting.length} waiting on it
             </p>
             <ul className="mt-1.5 grid gap-1.5">
               {waiting.map((item) => (

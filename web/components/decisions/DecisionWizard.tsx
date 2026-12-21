@@ -263,7 +263,7 @@ export function DecisionWizard({ open, decision, initialDraft, onClose }: Wizard
               label="The decision"
               required
               error={errors.title}
-              hint="Phrase it as the choice to be made, such as “Should we launch in November or January?”"
+              hint="Phrase it as a choice to make."
             >
               <input
                 id={`${formId}-title`}
@@ -281,7 +281,7 @@ export function DecisionWizard({ open, decision, initialDraft, onClose }: Wizard
               </p>
             ) : null}
             <div className="grid gap-4 sm:grid-cols-2">
-              <Field id={`${formId}-owner`} label="Decision owner" error={errors.owner} hint="Optional. A name for your reference. Nobody is notified.">
+              <Field id={`${formId}-owner`} label="Decision owner" error={errors.owner} hint="Optional. Nobody is notified.">
                 <input
                   id={`${formId}-owner`}
                   className={controlClass}
@@ -302,7 +302,7 @@ export function DecisionWizard({ open, decision, initialDraft, onClose }: Wizard
                   onChange={(event) => update("createdDate", event.target.value)}
                 />
               </Field>
-              <Field id={`${formId}-due`} label="Target decision date" error={errors.dueDate} hint="Optional. After this date it counts as overdue.">
+              <Field id={`${formId}-due`} label="Target decision date" error={errors.dueDate} hint="Optional. Overdue after this date.">
                 <input
                   id={`${formId}-due`}
                   type="date"
@@ -315,7 +315,7 @@ export function DecisionWizard({ open, decision, initialDraft, onClose }: Wizard
               </Field>
             </div>
             <Disclosure label="Context, department, and category (optional)" forceOpen={moreErrors}>
-              <Field id={`${formId}-description`} label="Context" error={errors.description} hint="Background that someone new would need.">
+              <Field id={`${formId}-description`} label="Context" error={errors.description} hint="What would someone new need?">
                 <textarea
                   id={`${formId}-description`}
                   className={`${controlClass} min-h-20`}
@@ -341,7 +341,7 @@ export function DecisionWizard({ open, decision, initialDraft, onClose }: Wizard
                     ))}
                   </select>
                 </Field>
-                <Field id={`${formId}-category`} label="Category" error={errors.category} hint="Such as Pricing or Hiring.">
+                <Field id={`${formId}-category`} label="Category" error={errors.category} hint="Like Pricing or Hiring.">
                   <input
                     id={`${formId}-category`}
                     className={controlClass}
@@ -359,7 +359,7 @@ export function DecisionWizard({ open, decision, initialDraft, onClose }: Wizard
           <div className="grid grid-cols-[minmax(0,1fr)] gap-5">
             {editingResolved ? (
               <p className="rounded-lg bg-canvas px-4 py-3 text-sm text-muted">
-                This decision is resolved. To add blockers or change its stage, reopen it from the decision page.
+                Resolved. Reopen it to change blockers or stage.
               </p>
             ) : (
               <fieldset className="grid gap-2">
@@ -389,7 +389,7 @@ export function DecisionWizard({ open, decision, initialDraft, onClose }: Wizard
                   })}
                 </div>
                 {anyBlocker === "no" && editableBlockers.length === 0 ? (
-                  <p className="text-sm text-muted">That&apos;s fine. You can add a blocker later if one comes up.</p>
+                  <p className="text-sm text-muted">You can add one later.</p>
                 ) : null}
                 {editableBlockers.some(({ blocker }) => blocker.status === "active") ? (
                   <p className="text-sm text-muted">Remove the blockers below to choose “No”.</p>
@@ -470,8 +470,7 @@ export function DecisionWizard({ open, decision, initialDraft, onClose }: Wizard
             {!editingResolved ? (
               <fieldset className="grid gap-2 border-t border-line pt-4">
                 <legend className="mb-1 pt-4 text-sm font-medium text-ink">Where does the decision stand?</legend>
-                <p className="-mt-1 text-sm text-muted">This is separate from blockers. A decision can be under review and blocked at the same time.</p>
-                <div className="grid gap-2 sm:grid-cols-3">
+                                <div className="grid gap-2 sm:grid-cols-3">
                   {[...OPEN_STAGES, { value: "resolved" as const, label: "Already decided", hint: "Record a decision that has been made." }]
                     .filter((option) => option.value !== "resolved" || !decision)
                     .map((option) => {
@@ -533,7 +532,7 @@ export function DecisionWizard({ open, decision, initialDraft, onClose }: Wizard
             {guidance.suggestions.length > 0 ? (
               <section className="grid gap-3" aria-label="Suggested steps">
                 <p className="text-sm text-muted">
-                  Suggestions come from what you entered about the blockers. Review and edit before adding one; nothing is added on its own.
+                  Based on your blockers. Nothing is added until you confirm.
                 </p>
                 {guidance.suggestions.slice(0, 4).map((suggestion) => (
                   <SuggestionCard
@@ -674,7 +673,7 @@ export function DecisionWizard({ open, decision, initialDraft, onClose }: Wizard
       </Dialog>
 
       <Dialog open={confirmCancel} title="Discard unsaved changes?" onClose={() => setConfirmCancel(false)}>
-        <p className="text-sm leading-6 text-muted">Nothing has been saved yet. Your entries stay here until you save or discard them.</p>
+        <p className="text-sm leading-6 text-muted">Nothing is saved yet.</p>
         <div className="mt-5 flex justify-end gap-2">
           <Button variant="secondary" onClick={() => setConfirmCancel(false)}>
             Keep editing
@@ -694,7 +693,7 @@ export function DecisionWizard({ open, decision, initialDraft, onClose }: Wizard
       <Dialog
         open={Boolean(pendingBlocker)}
         title="Remove this blocker?"
-        description="If it was dealt with, keep it and use Clear blocker on the decision page, so the history shows how it was resolved."
+        description="Dealt with? Keep it and use Clear blocker instead."
         onClose={() => setPendingRemoval(null)}
       >
         <p className="text-sm text-ink">{pendingBlocker?.description}</p>
@@ -798,9 +797,9 @@ function BlockerEditor({
 
       {answered || hasFollowUpError ? (
         <div className="grid gap-4 rounded-lg bg-canvas p-4" aria-live="polite">
-          <p className="text-sm text-muted">A few follow-up questions. Answer what you know; mark the rest as not known yet.</p>
+          <p className="text-sm text-muted">Answer what you know.</p>
           {blocker.type === "dependency" && decisions.length > 0 ? (
-            <Field id={`${base}-upstream`} label="Is it a decision tracked here?" error={err("dependsOnDecisionId")} hint="Optional. Links to a decision saved in this browser.">
+            <Field id={`${base}-upstream`} label="Is it a decision tracked here?" error={err("dependsOnDecisionId")} hint="Optional. A decision saved here.">
               <select
                 id={`${base}-upstream`}
                 className={controlClass}
@@ -846,7 +845,7 @@ function BlockerEditor({
               {err("details")}
             </p>
           ) : null}
-          <Field id={`${base}-when`} label={guide.criteria.label} error={err("resolvesWhen")} hint="These are the clearing criteria. You'll check them before clearing the blocker.">
+          <Field id={`${base}-when`} label={guide.criteria.label} error={err("resolvesWhen")} hint="You'll check these before clearing it.">
             <textarea
               id={`${base}-when`}
               className={`${controlClass} min-h-16`}
@@ -934,7 +933,7 @@ function WorkAndImportance({
     <div className="grid grid-cols-[minmax(0,1fr)] gap-5">
       <div className="grid gap-3">
         <p className="text-sm leading-6 text-muted">
-          Projects, tasks, or launches that can&apos;t move until this is decided. Names used on other decisions are suggested so the same work is spelled the same way.
+          Work that can&apos;t move until this is decided.
         </p>
         <div className="flex flex-col gap-2 sm:flex-row sm:items-end">
           <div className="flex-1">
@@ -987,7 +986,7 @@ function WorkAndImportance({
             ))}
           </ul>
         ) : (
-          <p className="text-sm text-muted">Nothing listed. That&apos;s fine if nothing is waiting.</p>
+          <p className="text-sm text-muted">Nothing listed.</p>
         )}
         {listErrors.length > 0 ? (
           <p role="alert" className="text-sm text-danger">
@@ -997,9 +996,9 @@ function WorkAndImportance({
       </div>
 
       <Disclosure label="Impact, stress, and other details (optional)" forceOpen={importanceErrors}>
-        <p className="text-sm text-muted">Impact and stress feed the existing debt score and start at 3. The other fields are for your reference only.</p>
-        <RatingField label="Impact" hint="How much this decision affects the work. 1 is slight, 5 is major." value={draft.impact} error={errors.impact} onChange={(value) => onUpdate("impact", value)} />
-        <RatingField label="Stress" hint="How heavy it feels while it stays open. 1 is light, 5 is heavy." value={draft.stress} error={errors.stress} onChange={(value) => onUpdate("stress", value)} />
+        <p className="text-sm text-muted">Impact and stress set the score. The rest are notes.</p>
+        <RatingField label="Impact" hint="1 is slight, 5 is major." value={draft.impact} error={errors.impact} onChange={(value) => onUpdate("impact", value)} />
+        <RatingField label="Stress" hint="How heavy it feels. 1 light, 5 heavy." value={draft.stress} error={errors.stress} onChange={(value) => onUpdate("stress", value)} />
         <ScorePreview createdDate={draft.createdDate} dueDate={draft.dueDate} impact={draft.impact} stress={draft.stress} />
         <div className="grid gap-4 sm:grid-cols-2">
           <Field id={`${formId}-urgency`} label="Urgency" error={errors.urgency}>
@@ -1028,7 +1027,7 @@ function WorkAndImportance({
             </select>
           </Field>
         </div>
-        <Field id={`${formId}-exposure`} label="Rough amount at stake" error={errors.exposure} hint="Your own estimate in your currency, such as 25000. Not checked and not used in the score.">
+        <Field id={`${formId}-exposure`} label="Rough amount at stake" error={errors.exposure} hint="Your estimate, like 25000. Not used in the score.">
           <input
             id={`${formId}-exposure`}
             inputMode="decimal"

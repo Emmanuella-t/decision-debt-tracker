@@ -8,6 +8,7 @@ import { activeBlockers, isBlocked, isValidRecord, withDebt } from "../../lib/da
 import { formatDisplayDate } from "../../lib/dates";
 import { useAppState } from "../providers/AppState";
 import { QuickStart } from "./QuickStart";
+import { Check } from "lucide-react";
 import { HeatBar } from "../ui/Heat";
 
 export function DecisionList() {
@@ -56,12 +57,12 @@ export function DecisionList() {
 
       <div className="flex flex-col gap-3 sm:flex-row sm:items-center">
         <label className="min-w-0 flex-1">
-          <span className="sr-only">Search decisions</span>
+          <span className="sr-only">Search titles, owners, blockers, or waiting work</span>
           <input
             type="search"
             value={query}
             onChange={(event) => setQuery(event.target.value)}
-            placeholder="Search titles, owners, blockers, or waiting work"
+            placeholder="Search"
             className="min-h-11 w-full rounded-lg border border-control bg-surface px-4 py-2.5 text-[15px] placeholder:text-muted"
           />
         </label>
@@ -82,7 +83,7 @@ export function DecisionList() {
 
       {rows.length === 0 ? (
         <p className="rounded-card border border-dashed border-line-strong px-5 py-10 text-center text-muted">
-          {decisions.length === 0 ? "No decisions yet. Add one to start tracking debt." : "No decisions match this view."}
+          {decisions.length === 0 ? "No decisions yet." : "No decisions match this view."}
         </p>
       ) : (
         <ul className="grid gap-px overflow-hidden rounded-card border border-line bg-line">
@@ -102,15 +103,20 @@ export function DecisionList() {
                       </span>
                     ) : null}
                     {decision.department || decision.category ? <span>{decision.department || decision.category}</span> : null}
-                    {decision.resolvedDate ? <span>Resolved {formatDisplayDate(decision.resolvedDate)}</span> : null}
+                    {decision.resolvedDate ? <span>{formatDisplayDate(decision.resolvedDate)}</span> : null}
                     {score && score.overdueDays > 0 && !decision.resolvedDate ? (
-                      <span className="font-semibold text-ember-text">{score.overdueDays} days past target</span>
+                      <span className="font-semibold text-ember-text">
+                        {score.overdueDays}d late<span className="sr-only"> ({score.overdueDays} days past target)</span>
+                      </span>
                     ) : null}
                   </span>
                 </span>
                 <span className="self-center">
                   {decision.resolvedDate ? (
-                    <span className="text-sm text-muted">Made. No longer adds debt.</span>
+                    <span className="inline-flex items-center gap-1.5 text-sm font-medium text-success">
+                      <Check size={16} aria-hidden="true" />
+                      Made<span className="sr-only">. No longer adds debt.</span>
+                    </span>
                   ) : (
                     <HeatBar score={score?.debt ?? 0} scored={Boolean(score && score.scored)} />
                   )}

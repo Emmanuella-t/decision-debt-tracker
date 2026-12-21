@@ -1,6 +1,7 @@
 "use client";
 
-import { HeatBar } from "../ui/Heat";
+import { HeatBar, heatTextColor } from "../ui/Heat";
+import { Why } from "../ui/Why";
 import Link from "next/link";
 import { useId, useMemo, useRef, useState } from "react";
 import { Plus } from "lucide-react";
@@ -89,7 +90,7 @@ export function DecisionDetail({ id }: { id: string }) {
     return (
       <div className="rounded-card border border-line bg-surface p-8 shadow-card">
         <h1 className="text-2xl font-semibold">Decision not found</h1>
-        <p className="mt-2 text-sm text-muted">Decisions are stored in this browser only. It may have been saved on another device or browser.</p>
+        <p className="mt-2 text-sm text-muted">Decisions live in one browser only. Try the other one.</p>
         <Link href="/decisions" className="mt-4 inline-flex min-h-11 items-center text-sm font-medium text-accent">
           Back to decisions
         </Link>
@@ -230,7 +231,9 @@ export function DecisionDetail({ id }: { id: string }) {
                 {resolved ? "Resolved" : (readiness?.label ?? STAGE_LABELS[decision.stage])}
               </span>
               {score && score.overdueDays > 0 && !resolved ? (
-                <span className="rounded-full bg-ember-soft px-3 py-1 font-medium text-warning-text">Overdue by {score.overdueDays} days</span>
+                <span className="rounded-full bg-ember-soft px-3 py-1 font-medium text-warning-text">
+                  {score.overdueDays}d late<span className="sr-only"> (overdue by {score.overdueDays} days)</span>
+                </span>
               ) : null}
               {progress ? <span className="text-muted">{progress}</span> : null}
             </div>
@@ -238,17 +241,35 @@ export function DecisionDetail({ id }: { id: string }) {
           <div className="w-full sm:w-56">
             {resolved ? (
               <p className="text-sm text-muted">Made. No longer adds debt.</p>
+            ) : score?.scored ? (
+              <>
+                <p className="flex items-baseline gap-1">
+                  <span className="sr-only">Debt score: </span>
+                  <span className="num text-6xl leading-none" style={{ color: heatTextColor(score.debt) }}>
+                    {score.debt}
+                  </span>
+                  <span className="num text-lg text-muted">
+                    /100<span className="sr-only"> out of 100</span>
+                  </span>
+                </p>
+                <HeatBar className="mt-2" score={score.debt} showNumber={false} />
+                <Why className="-ml-1.5" name="What is the debt score?">
+                  The debt score grows the longer a decision stays open, weighted by impact and stress. It isn&apos;t a measure of importance.
+                </Why>
+              </>
             ) : (
               <>
-                <p className="text-sm text-muted">Debt score</p>
-                <HeatBar className="mt-1" score={score?.debt ?? 0} scored={Boolean(score?.scored)} />
+                <p className="text-sm text-muted">Not scored yet</p>
+                <Why className="-ml-1.5" name="Why is there no score?">
+                  No debt score yet. Rate impact and stress under Edit to see one.
+                </Why>
               </>
             )}
           </div>
         </div>
         <div className="mt-5 flex flex-wrap gap-2">
           <Button variant="secondary" onClick={() => setEditing(true)}>
-            Add more details
+            Edit
           </Button>
           {resolved ? (
             <Button variant="secondary" onClick={() => setReopening(true)}>
@@ -360,11 +381,6 @@ export function DecisionDetail({ id }: { id: string }) {
                   <Item term="If it turns out wrong" value={decision.reversibility ? REVERSIBILITY_LABELS[decision.reversibility] : "Not set"} />
                   <Item term="Rough amount at stake" value={decision.exposure === null ? "Not set" : `${decision.exposure.toLocaleString()} (your estimate)`} />
                 </dl>
-                <p className="text-muted">
-                  {score?.scored
-                    ? "The debt score grows the longer a decision stays open, weighted by impact and stress. It isn't a measure of importance."
-                    : "No debt score yet. Rate impact and stress under Add more details to see one."}
-                </p>
               </Disclosure>
             </div>
           ) : null}
@@ -599,7 +615,7 @@ function BlockerWorkspace({
 
       <Section title="What would clear it">
         <p className={`whitespace-pre-line break-words leading-6 ${blocker.resolvesWhen ? "text-ink" : "text-muted"}`}>
-          {blocker.resolvesWhen || "Not written down yet. Add it under Add more details."}
+          {blocker.resolvesWhen || "Not written down yet. Add it under Edit."}
         </p>
       </Section>
 
@@ -844,7 +860,7 @@ function StepsPanel({
 
   return (
     <div className="grid gap-4 text-sm">
-      {decision.actions.length === 0 ? <p className="text-muted">No next steps yet. Decisions tend to stall without one.</p> : null}
+      {decision.actions.length === 0 ? <p className="text-muted">No next steps yet.</p> : null}
       {open.length > 0 ? <ul className="grid gap-2">{open.map(row)}</ul> : null}
       {adding ? (
         <InlineStepForm
@@ -876,7 +892,10 @@ function StepsPanel({
 function HistoryPanel({ decision }: { decision: Decision }) {
   return (
     <div className="text-sm">
-      <p className="text-muted">Changes recorded in this browser. This is a simple activity history, not a tamper-proof audit log.</p>
+      <p className="text-muted">
+        Activity in this browser.{" "}
+        <Why name="How reliable is this history?">This is a simple activity history, not a tamper-proof audit log.</Why>
+      </p>
       {decision.events.length === 0 ? (
         <p className="mt-4 text-muted">No history has been recorded for this decision yet.</p>
       ) : (
@@ -929,7 +948,7 @@ function ResolveDialog({
   }
 
   return (
-    <Dialog open title="Resolve this decision" description="Record when it was decided and what was decided." onClose={onClose}>
+    <Dialog open title="Resolve this decision" description="When, and what was decided." onClose={onClose}>
       <div className="grid gap-4">
         <Field id="resolve-date" label="Decided on" required>
           <input
@@ -1011,7 +1030,7 @@ function ReopenDialog({
     <Dialog
       open
       title="Reopen this decision?"
-      description="The current outcome stays in the history. The decision will count toward open debt again."
+      description="Its outcome stays in history. It counts as open debt again."
       onClose={onClose}
     >
       <Field id="reopen-reason" label="Why is it being reopened?" required error={error || undefined}>

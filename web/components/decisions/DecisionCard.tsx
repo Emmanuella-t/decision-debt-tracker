@@ -5,6 +5,7 @@ import { blockerGuide } from "../../lib/blockers";
 import { formatDisplayDate } from "../../lib/dates";
 import type { Decision } from "../../lib/types";
 import { cn } from "../../lib/cn";
+import { Clock, Hourglass } from "lucide-react";
 import { HeatBar } from "../ui/Heat";
 
 function days(n: number) {
@@ -45,18 +46,29 @@ export function DecisionCard({
     >
       <span className="block text-[15px] font-semibold leading-snug text-ink group-hover:underline">{decision.title}</span>
       <HeatBar className="mt-3" score={decision.debt} scored={decision.scored} />
-      <span className="mt-2.5 flex flex-wrap gap-x-3 gap-y-1 text-sm text-muted">
-        <span>Open {days(decision.daysOpen)}</span>
+      <span className="mt-2.5 flex flex-wrap items-center gap-x-3 gap-y-1 text-sm text-muted">
+        <span className="inline-flex items-center gap-1">
+          <Clock size={14} aria-hidden="true" />
+          {decision.daysOpen}d<span className="sr-only"> open ({days(decision.daysOpen)})</span>
+        </span>
         {decision.overdueDays > 0 ? (
-          <span className="font-semibold text-ember-text">{days(decision.overdueDays)} past target</span>
+          <span className="font-semibold text-ember-text">
+            {decision.overdueDays}d late<span className="sr-only"> ({days(decision.overdueDays)} past target)</span>
+          </span>
         ) : decision.dueDate ? (
-          <span>Target {formatDisplayDate(decision.dueDate)}</span>
+          <span>
+            <span className="sr-only">Target </span>
+            {formatDisplayDate(decision.dueDate)}
+          </span>
         ) : null}
       </span>
       {waiting ? (
-        <span className="mt-2 block text-sm text-ink">
-          <span className="text-muted">Waiting on </span>
-          {waiting}
+        <span className="mt-2 flex items-start gap-1.5 text-sm text-ink">
+          <Hourglass size={14} className="mt-[3px] shrink-0 text-muted" aria-hidden="true" />
+          <span className="min-w-0">
+            <span className="sr-only">Waiting on </span>
+            {waiting}
+          </span>
         </span>
       ) : null}
       {decision.owner || decision.department ? (

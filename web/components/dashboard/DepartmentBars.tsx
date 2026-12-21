@@ -13,13 +13,13 @@ export function DepartmentBars({ totalDebt, segments }: { totalDebt: number; seg
               <span className="block h-full rounded-full bg-ink" style={{ width: `${(segment.debt / max) * 100}%` }} />
             </span>
             <span className="text-right tabular-nums text-muted">
-              <span className="num text-lg text-ink">{segment.debt}</span> pts · {Math.round(segment.share * 100)}%
+              <span className="num text-lg text-ink">{segment.debt}</span> · {Math.round(segment.share * 100)}%
             </span>
           </li>
         ))}
       </ul>
       <p className="mt-4 text-sm text-muted">
-        Shares of {totalDebt} open debt points, not a count of decisions.
+        Share of {totalDebt} debt points.
       </p>
     </div>
   );

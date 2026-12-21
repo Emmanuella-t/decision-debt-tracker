@@ -13,6 +13,8 @@ import { DecisionCard } from "../decisions/DecisionCard";
 import { QuickStart } from "../decisions/QuickStart";
 import { Mark } from "../brand/Mark";
 import { heatColor } from "../ui/Heat";
+import { Why } from "../ui/Why";
+import { Button } from "../ui/Button";
 
 /** Scored first, highest score first; unrated at the end. */
 function byScore(a: DecisionComputed, b: DecisionComputed) {
@@ -43,22 +45,24 @@ export function DashboardView() {
 
       <section aria-label="Summary" className="grid grid-cols-[minmax(0,1fr)] gap-px overflow-hidden rounded-card border border-line bg-line lg:grid-cols-[minmax(0,1.25fr)_minmax(0,1.5fr)]">
         <div className="grid min-w-0 grid-cols-3 gap-px bg-line">
-          <Figure label="Total debt" value={summary.totalDebt} term="sum of open scores">
+          <Figure label="Total debt" value={summary.totalDebt} term="The sum of every open decision's score.">
             {change !== null && prior ? (
               <span className={change > 0 ? "text-ember-text" : "text-success"}>
                 {change > 0 ? "+" : ""}
-                {change}% since {formatDisplayDate(prior.date)}
+                {change}% <span className="font-normal text-muted">since {formatDisplayDate(prior.date)}</span>
               </span>
             ) : null}
           </Figure>
-          <Figure label="Decision health" value={summary.healthScore} suffix="/100" term="100 × e^(−total / 160)" />
-          <Figure label="Overdue" value={summary.overdueCount} term="past target date" />
+          <Figure label="Health" value={summary.healthScore} suffix="/100" term="100 × e^(−total debt / 160). It falls as debt piles up." />
+          <Figure label="Overdue" value={summary.overdueCount} term="Open decisions past their target date." />
         </div>
         <div className="min-w-0 bg-surface p-4 sm:p-5">
-          <h2 className="text-[15px] font-semibold text-ink">Needs attention first</h2>
-          <p className="mono-term mt-0.5">overdue time, then score, then impact</p>
+          <div className="flex items-center justify-between gap-2">
+            <h2 className="text-[15px] font-semibold text-ink">Decide first</h2>
+            <Why name="Why this order?">Days past target, then score, then impact.</Why>
+          </div>
           {attention.length === 0 ? (
-            <p className="mt-3 text-[15px] text-muted">Nothing is scored yet. Rate impact and stress on a decision to see it here.</p>
+            <p className="mt-3 text-[15px] text-muted">Rate impact and stress to rank these.</p>
           ) : (
             <ol className="mt-3 grid grid-cols-[minmax(0,1fr)] gap-1">
               {attention.map((decision, index) => (
@@ -70,11 +74,16 @@ export function DashboardView() {
                     <span className="num w-4 shrink-0 text-lg text-muted">{index + 1}</span>
                     <span className="min-w-0 flex-1 truncate text-[15px] font-medium">{decision.title}</span>
                     {decision.overdueDays > 0 ? (
-                      <span className="hidden shrink-0 text-sm font-semibold text-ember-text sm:inline">{decision.overdueDays} days past target</span>
+                      <span className="hidden shrink-0 text-sm font-semibold text-ember-text sm:inline">
+                        {decision.overdueDays}d late<span className="sr-only"> ({decision.overdueDays} days past target)</span>
+                      </span>
                     ) : null}
                     <span className="flex shrink-0 items-center gap-1.5">
                       <span className="h-2.5 w-2.5 rounded-full" style={{ backgroundColor: heatColor(decision.debt) }} aria-hidden="true" />
-                      <span className="num w-8 text-right text-xl leading-none">{decision.debt}</span>
+                      <span className="num w-8 text-right text-xl leading-none">
+                        {decision.debt}
+                        <span className="sr-only"> out of 100</span>
+                      </span>
                     </span>
                   </Link>
                 </li>
@@ -86,20 +95,23 @@ export function DashboardView() {
 
       {summary.unscorableCount > 0 ? (
         <p className="text-sm text-warning-text" role="status">
-          {summary.unscorableCount} saved decision{summary.unscorableCount === 1 ? "" : "s"} could not be scored and {summary.unscorableCount === 1 ? "is" : "are"} excluded from these totals.
+          {summary.unscorableCount} can&apos;t be scored.{" "}
+          <Why name="Why can't they be scored?">
+            {summary.unscorableCount} saved decision{summary.unscorableCount === 1 ? "" : "s"} could not be scored and {summary.unscorableCount === 1 ? "is" : "are"} excluded from these totals.
+          </Why>
         </p>
       ) : null}
       {summary.unratedCount > 0 ? (
         <p className="-mt-3 text-sm text-muted" role="status">
-          {summary.unratedCount} open decision{summary.unratedCount === 1 ? " isn't" : "s aren't"} rated yet, so {summary.unratedCount === 1 ? "it's" : "they're"} not in the debt total.
+          {summary.unratedCount} not rated yet.{" "}
+          <Why name="What does not rated mean?">
+            {summary.unratedCount === 1 ? "It isn't" : "They aren't"} in the debt total until impact and stress are set.
+          </Why>
         </p>
       ) : null}
 
       {summary.openCount === 0 ? (
-        <div className="rounded-card border border-line bg-surface p-6 text-center">
-          <p className="text-lg font-semibold">No open decisions.</p>
-          <p className="mt-1 text-muted">Everything here is resolved. Add a decision when the next one comes up.</p>
-        </div>
+        <AllDecided />
       ) : (
         <>
           <div className="md:hidden" role="group" aria-label="Show stage">
@@ -132,12 +144,16 @@ export function DashboardView() {
                   <h2 id={`col-${column.value}`} className="font-display text-2xl font-bold uppercase leading-none tracking-[0.01em]">
                     {column.label}
                   </h2>
-                  <span className="text-sm text-muted">
-                    {column.decisions.length} {column.decisions.length === 1 ? "decision" : "decisions"}
+                  <span className="num text-xl leading-none text-muted">
+                    {column.decisions.length}
+                    <span className="sr-only"> {column.decisions.length === 1 ? "decision" : "decisions"}</span>
                   </span>
                 </div>
                 {column.decisions.length === 0 ? (
-                  <p className="rounded-card border border-dashed border-line-strong px-4 py-6 text-center text-sm text-muted">{column.hint}</p>
+                  <p className="rounded-card border border-dashed border-line-strong px-4 py-6 text-center text-sm text-muted">
+                    Nothing here.
+                    <span className="sr-only"> {column.hint}</span>
+                  </p>
                 ) : (
                   <ul className="grid gap-3">
                     {column.decisions.map((decision) => (
@@ -176,8 +192,10 @@ function Figure({
         <span className="num text-4xl leading-none sm:text-5xl xl:text-6xl">{value}</span>
         {suffix ? <span className="num ml-0.5 text-base text-muted sm:text-lg">{suffix}</span> : null}
       </p>
-      <p className="mono-term mt-2 hidden min-h-[2lh] xl:block">{term}</p>
       {children ? <p className="mt-1 text-xs font-medium">{children}</p> : null}
+      <Why className="-ml-1.5 mt-1" name={`How is ${label.toLowerCase()} worked out?`}>
+        {term}
+      </Why>
     </div>
   );
 }
@@ -188,10 +206,7 @@ function FirstVisit() {
   return (
     <section className="mx-auto grid max-w-2xl gap-6 py-10 text-center sm:py-16">
       <Mark size={64} className="mx-auto" />
-      <div>
-        <h1 className="font-display text-5xl font-bold uppercase leading-[0.95] sm:text-6xl">What decision is waiting on you?</h1>
-        <p className="mx-auto mt-4 max-w-md text-lg text-muted">Add one decision to start, or look around with a sample team first.</p>
-      </div>
+      <h1 className="font-display text-5xl font-bold uppercase leading-[0.95] sm:text-6xl">What decision is waiting on you?</h1>
       <div className="flex flex-col justify-center gap-3 sm:flex-row">
         <button
           type="button"
@@ -208,7 +223,19 @@ function FirstVisit() {
           Load sample team
         </button>
       </div>
-      <p className="text-sm text-muted">Everything stays in this browser. No account, and your decisions are never sent to a server.</p>
+      {adding ? <QuickStart onClose={() => setAdding(false)} /> : null}
+    </section>
+  );
+}
+
+/** Every decision is made: one picture, one line, one button. */
+function AllDecided() {
+  const [adding, setAdding] = useState(false);
+  return (
+    <section className="grid justify-items-center gap-4 rounded-card border border-line bg-surface px-6 py-10 text-center">
+      <Mark size={56} closed />
+      <p className="text-lg font-semibold">All decided.</p>
+      <Button onClick={() => setAdding(true)}>Add decision</Button>
       {adding ? <QuickStart onClose={() => setAdding(false)} /> : null}
     </section>
   );

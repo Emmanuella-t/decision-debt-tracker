@@ -105,7 +105,7 @@ function SampleBanner() {
   if (sampleIds.length === 0) return null;
   return (
     <section aria-label="Sample team" className="mb-4 flex flex-wrap items-center justify-between gap-x-4 gap-y-2 rounded-card bg-ink px-4 py-3 text-[15px] text-white sm:px-5">
-      <p>You&apos;re looking at a sample team. Its decisions are examples.</p>
+      <p>Sample team. Examples only.</p>
       <button
         type="button"
         onClick={() => setConfirming(true)}

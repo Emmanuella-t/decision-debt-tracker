@@ -1,13 +1,17 @@
 import { cn } from "../../lib/cn";
 
-/**
- * Score 0-100 to a fill colour: Cool Start to amber (mixed in OKLab, so it never
- * swings through purple or green), then amber to Ember (mixed in OKLCH).
- */
+import { HEAT_FILL, HEAT_TEXT_DARK, HEAT_TEXT_LIGHT } from "./heat-ramp";
+
+const index = (score: number) => Math.round(Math.max(0, Math.min(100, Number.isFinite(score) ? score : 0)));
+
+/** Score 0-100 to a fill colour on ramp A: blue, teal, gold, amber, orange, ember. */
 export function heatColor(score: number): string {
-  const s = Math.max(0, Math.min(100, score));
-  if (s <= 50) return `color-mix(in oklab, #E5A23A ${Math.round(s * 2)}%, #3E64D8)`;
-  return `color-mix(in oklch, #D9482B ${Math.round((s - 50) * 2)}%, #E5A23A)`;
+  return HEAT_FILL[index(score)];
+}
+
+/** The same hue as text: 4.5:1 or more on white ("light") or on ink ("dark"). */
+export function heatTextColor(score: number, ground: "light" | "dark" = "light"): string {
+  return (ground === "dark" ? HEAT_TEXT_DARK : HEAT_TEXT_LIGHT)[index(score)];
 }
 
 /** A bar that fills and warms with the score. The number is always printed with it. */

@@ -52,13 +52,13 @@ describe("first visit", () => {
     expect(screen.getByRole("heading", { name: "What decision is waiting on you?" })).toBeTruthy();
     expect(screen.getByRole("button", { name: "Add a decision" })).toBeTruthy();
     expect(screen.getByRole("button", { name: "Load sample team" })).toBeTruthy();
-    expect(screen.queryByText(/sample team\. Its decisions are examples/)).toBeNull();
+    expect(screen.queryByText(/Sample team\. Examples only/)).toBeNull();
   });
 
   it("loads the sample team, marks it as a sample, and shows it on the board", async () => {
     await renderBoard();
     fireEvent.click(screen.getByRole("button", { name: "Load sample team" }));
-    expect(screen.getByText("You're looking at a sample team. Its decisions are examples.")).toBeTruthy();
+    expect(screen.getByText("Sample team. Examples only.")).toBeTruthy();
     expect(screen.getByRole("heading", { name: "New" })).toBeTruthy();
     expect(screen.getByRole("heading", { name: "Under review" })).toBeTruthy();
     expect(screen.getByRole("heading", { name: "Ready to decide" })).toBeTruthy();
@@ -116,14 +116,14 @@ describe("clearing the sample team", () => {
 
     fireEvent.click(screen.getByRole("button", { name: "Clear sample team" }));
     const dialog = screen.getByRole("dialog", { name: "Clear the sample team?" });
-    expect(within(dialog).getByText("This removes its 6 decisions from this browser. Decisions you added yourself stay.")).toBeTruthy();
+    expect(within(dialog).getByText("Removes its 6 example decisions. Yours stay.")).toBeTruthy();
     fireEvent.click(within(dialog).getByRole("button", { name: "Keep it" }));
     expect(screen.queryByRole("dialog")).toBeNull();
-    expect(screen.getByText("You're looking at a sample team. Its decisions are examples.")).toBeTruthy();
+    expect(screen.getByText("Sample team. Examples only.")).toBeTruthy();
 
     fireEvent.click(screen.getByRole("button", { name: "Clear sample team" }));
     fireEvent.click(within(screen.getByRole("dialog")).getByRole("button", { name: "Clear sample team" }));
-    expect(screen.queryByText("You're looking at a sample team. Its decisions are examples.")).toBeNull();
+    expect(screen.queryByText("Sample team. Examples only.")).toBeNull();
     expect(screen.getByRole("heading", { name: "What decision is waiting on you?" })).toBeTruthy();
     expect(window.localStorage.getItem("ddt.sample.v1")).toBeNull();
   });
@@ -142,13 +142,13 @@ describe("board on a phone", () => {
 });
 
 describe("quick start", () => {
-  it("lists the app's own answers, with a comma instead of a dash", async () => {
+  it("lists short answers with no em dash", async () => {
     render(
       <AppStateProvider>
         <QuickStart onClose={() => {}} />
       </AppStateProvider>,
     );
-    expect(screen.getByLabelText("Nothing, I'm still thinking it through.")).toBeTruthy();
+    expect(screen.getByLabelText("Still thinking")).toBeTruthy();
     expect(document.body.textContent).not.toContain("—");
   });
 
@@ -158,7 +158,7 @@ describe("quick start", () => {
         <QuickStart onClose={() => {}} />
       </AppStateProvider>,
     );
-    fireEvent.click(screen.getByRole("button", { name: "Help me move forward" }));
+    fireEvent.click(screen.getByRole("button", { name: "Next step" }));
     expect(screen.getByText("Write what you're trying to decide.")).toBeTruthy();
   });
 });
