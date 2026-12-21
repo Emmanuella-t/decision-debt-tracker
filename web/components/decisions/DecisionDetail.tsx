@@ -300,7 +300,7 @@ export function DecisionDetail({ id }: { id: string }) {
               tabIndex={tab === name ? 0 : -1}
               onClick={() => setTab(name)}
               onKeyDown={(event) => onTabKey(event, index)}
-              className={`min-h-11 shrink-0 whitespace-nowrap rounded-t-xl border-b-2 px-4 text-sm ${
+              className={`min-h-11 shrink-0 whitespace-nowrap border-b-2 px-4 text-sm ${
                 tab === name ? "border-accent font-semibold text-ink" : "border-transparent text-muted hover:text-ink"
               }`}
             >

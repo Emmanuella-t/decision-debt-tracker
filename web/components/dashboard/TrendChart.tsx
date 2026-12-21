@@ -38,22 +38,22 @@ export function TrendChart({ snapshots }: { snapshots: Snapshot[] }) {
           const y = pad.top + innerH - (tick / yMax) * innerH;
           return (
             <g key={tick}>
-              <line x1={pad.left} x2={width - pad.right} y1={y} y2={y} stroke="#DDE2EC" />
-              <text x={pad.left - 8} y={y + 4} textAnchor="end" fontSize="12" fill="#596179">
+              <line x1={pad.left} x2={width - pad.right} y1={y} y2={y} stroke="var(--color-line)" />
+              <text x={pad.left - 8} y={y + 4} textAnchor="end" fontSize="12" fill="var(--color-muted)">
                 {tick}
               </text>
             </g>
           );
         })}
-        <path d={area} fill="#3E64D8" opacity="0.16" />
-        <path d={line} fill="none" stroke="#3E64D8" strokeWidth="3" strokeLinejoin="round" strokeLinecap="round" />
+        <path d={area} fill="var(--color-accent)" opacity="0.16" />
+        <path d={line} fill="none" stroke="var(--color-accent)" strokeWidth="3" strokeLinejoin="round" strokeLinecap="round" />
         {points.map((item, index) => (
           <g key={snapshots[index].date}>
             <circle
               cx={item.x}
               cy={item.y}
               r={active === index ? 6 : 4}
-              fill="#3E64D8"
+              fill="var(--color-accent)"
               tabIndex={0}
               role="graphics-symbol"
               aria-label={`${formatMonthTick(snapshots[index].date)}: ${snapshots[index].totalDebt} debt points`}
@@ -63,7 +63,7 @@ export function TrendChart({ snapshots }: { snapshots: Snapshot[] }) {
               onMouseLeave={() => setActive(null)}
             />
             {index % labelStep === 0 || index === snapshots.length - 1 ? (
-              <text x={item.x} y={height - 10} textAnchor="middle" fontSize="12" fill="#596179">
+              <text x={item.x} y={height - 10} textAnchor="middle" fontSize="12" fill="var(--color-muted)">
                 {formatMonthTick(snapshots[index].date)}
               </text>
             ) : null}

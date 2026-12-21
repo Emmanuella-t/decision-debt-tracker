@@ -30,7 +30,7 @@ export default function InsightsPage() {
 
       <section aria-label="Totals" className="grid gap-px overflow-hidden rounded-card border border-line bg-line sm:grid-cols-3">
         <div className="bg-surface p-5">
-          <h2 className="text-sm font-medium text-muted">Decision health</h2>
+          <h2 className="text-sm font-medium text-muted">Health</h2>
           <p className="mt-2">
             <span className="num text-5xl leading-none">{summary.healthScore}</span>
             <span className="num ml-0.5 text-lg text-muted">/100</span>
@@ -60,7 +60,7 @@ export default function InsightsPage() {
           {trendReady(snapshots) ? (
             <TrendChart snapshots={snapshots} />
           ) : (
-            <div className="grid justify-items-center gap-2 rounded-lg bg-canvas px-4 py-8 text-center text-[15px] text-muted">
+            <div className="grid justify-items-center gap-2 px-4 py-8 text-center text-[15px] text-muted">
               <LineChart size={28} aria-hidden="true" />
               <p>Come back tomorrow for a trend.</p>
               <Why name="Why is there no trend yet?">A snapshot is saved each day you use the app. A trend needs at least two different days.</Why>

@@ -22,19 +22,19 @@ export function Disclosure({
   const id = useId();
   const expanded = open || Boolean(forceOpen);
   return (
-    <div className={cn("rounded-lg border border-line", className)}>
+    <div className={cn("border-t border-line last:border-b", className)}>
       <button
         type="button"
         aria-expanded={expanded}
         aria-controls={id}
         onClick={() => setOpen((value) => !value)}
-        className="flex min-h-11 w-full items-center justify-between gap-2 rounded-lg px-4 text-left text-sm font-medium text-ink hover:bg-canvas"
+        className="press flex min-h-11 w-full items-center justify-between gap-2 text-left text-sm font-medium text-ink hover:text-accent-strong"
       >
         {label}
         <ChevronDown className={cn("h-4 w-4 text-muted transition-transform duration-200", expanded && "rotate-180")} aria-hidden="true" />
       </button>
       {expanded ? (
-        <div id={id} className="grid gap-4 border-t border-line p-4">
+        <div id={id} className="grid gap-4 pb-4 pt-1">
           {children}
         </div>
       ) : null}

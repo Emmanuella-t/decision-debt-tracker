@@ -122,11 +122,12 @@ export function DashboardView() {
                   aria-pressed={stage === column.value}
                   onClick={() => setStage(column.value)}
                   className={cn(
-                    "press min-h-11 rounded-md px-2 text-sm font-medium",
+                    "press flex min-h-12 flex-col items-center justify-center rounded-md px-1 text-[13px] font-medium leading-tight",
                     stage === column.value ? "bg-ink text-white" : "text-muted hover:text-ink",
                   )}
                 >
-                  {column.label} <span className="tabular-nums opacity-80">{column.decisions.length}</span>
+                  <span className="whitespace-nowrap">{column.label}</span>
+                  <span className="num text-base opacity-80">{column.decisions.length}</span>
                 </button>
               ))}
             </div>
@@ -139,7 +140,7 @@ export function DashboardView() {
                 aria-labelledby={`col-${column.value}`}
                 className={cn(stage === column.value ? "block" : "hidden", "md:block")}
               >
-                <div className="mb-3 flex items-baseline justify-between gap-2 border-b border-line-strong pb-2">
+                <div className="mb-3 flex items-baseline justify-between gap-2 border-b border-line-strong pb-2 max-md:sr-only">
                   <h2 id={`col-${column.value}`} className="font-display text-2xl font-bold uppercase leading-none tracking-[0.01em]">
                     {column.label}
                   </h2>
