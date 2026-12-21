@@ -128,7 +128,7 @@ export const QUICK_START_CHOICES: { value: string; label: string; type: BlockerT
   { value: "alignment", label: "We're not aligned yet.", type: "stakeholder_disagreement" },
   { value: "dependency", label: "Another decision is blocking this.", type: "dependency" },
   { value: "unsure", label: "I'm not sure yet.", type: "unknown" },
-  { value: "nothing", label: "Nothing — I'm still thinking it through.", type: null },
+  { value: "nothing", label: "Nothing, I'm still thinking it through.", type: null },
 ];
 
 export function followUpQuestion(type: BlockerType, key: string): DiagnosisQuestion | undefined {

@@ -55,12 +55,12 @@ export function GuidanceCard({
 
   const blockerId = suggestion?.blockerId ?? action?.blockerId ?? null;
   const blocker = blockerId ? decision.blockers.find((item) => item.id === blockerId && item.status === "active") : undefined;
-  const shell = compact ? "rounded-2xl border border-teal/30 bg-teal-soft/50 p-4" : "rounded-card border border-teal/30 bg-teal-soft/50 p-5 sm:p-6";
+  const shell = compact ? "rounded-lg border border-accent/30 bg-accent-soft/50 p-4" : "rounded-card border border-accent/30 bg-accent-soft/50 p-5 sm:p-6";
 
   if (best.kind === "none") {
     return (
       <section className={shell}>
-        {heading ? <p className="text-xs font-semibold uppercase tracking-wide text-teal">{heading}</p> : null}
+        {heading ? <p className="text-sm font-semibold text-accent">{heading}</p> : null}
         <p className="mt-2 text-ink">{best.message}</p>
       </section>
     );
@@ -96,7 +96,7 @@ export function GuidanceCard({
 
   return (
     <section className={shell} aria-labelledby={`${ids}-text`}>
-      {heading ? <p className="text-xs font-semibold uppercase tracking-wide text-teal">{heading}</p> : null}
+      {heading ? <p className="text-sm font-semibold text-accent">{heading}</p> : null}
       {blocker && !compact ? <p className="mt-1 text-sm text-muted">Holding it up: {blockerGuide(blocker.type).label}</p> : null}
       <p id={`${ids}-text`} className={`mt-2 break-words font-semibold leading-snug text-ink ${compact ? "text-base" : "text-xl"}`}>
         {text}

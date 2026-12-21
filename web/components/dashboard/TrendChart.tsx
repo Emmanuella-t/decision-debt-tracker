@@ -38,22 +38,22 @@ export function TrendChart({ snapshots }: { snapshots: Snapshot[] }) {
           const y = pad.top + innerH - (tick / yMax) * innerH;
           return (
             <g key={tick}>
-              <line x1={pad.left} x2={width - pad.right} y1={y} y2={y} stroke="#E8EFF1" />
-              <text x={pad.left - 8} y={y + 4} textAnchor="end" fontSize="12" fill="#5E7278">
+              <line x1={pad.left} x2={width - pad.right} y1={y} y2={y} stroke="#DDE2EC" />
+              <text x={pad.left - 8} y={y + 4} textAnchor="end" fontSize="12" fill="#596179">
                 {tick}
               </text>
             </g>
           );
         })}
-        <path d={area} fill="#177C72" opacity="0.16" />
-        <path d={line} fill="none" stroke="#177C72" strokeWidth="3" strokeLinejoin="round" strokeLinecap="round" />
+        <path d={area} fill="#3E64D8" opacity="0.16" />
+        <path d={line} fill="none" stroke="#3E64D8" strokeWidth="3" strokeLinejoin="round" strokeLinecap="round" />
         {points.map((item, index) => (
           <g key={snapshots[index].date}>
             <circle
               cx={item.x}
               cy={item.y}
               r={active === index ? 6 : 4}
-              fill="#177C72"
+              fill="#3E64D8"
               tabIndex={0}
               role="graphics-symbol"
               aria-label={`${formatMonthTick(snapshots[index].date)}: ${snapshots[index].totalDebt} debt points`}
@@ -63,7 +63,7 @@ export function TrendChart({ snapshots }: { snapshots: Snapshot[] }) {
               onMouseLeave={() => setActive(null)}
             />
             {index % labelStep === 0 || index === snapshots.length - 1 ? (
-              <text x={item.x} y={height - 10} textAnchor="middle" fontSize="12" fill="#5E7278">
+              <text x={item.x} y={height - 10} textAnchor="middle" fontSize="12" fill="#596179">
                 {formatMonthTick(snapshots[index].date)}
               </text>
             ) : null}
@@ -71,7 +71,7 @@ export function TrendChart({ snapshots }: { snapshots: Snapshot[] }) {
         ))}
         {active !== null ? (
           <g>
-            <rect x={points[active].x - 28} y={points[active].y - 34} width="56" height="24" rx="12" fill="#142A32" />
+            <rect x={points[active].x - 28} y={points[active].y - 34} width="56" height="24" rx="12" fill="#1B2238" />
             <text x={points[active].x} y={points[active].y - 18} textAnchor="middle" fontSize="12" fill="#ffffff">
               {snapshots[active].totalDebt}
             </text>
@@ -84,7 +84,7 @@ export function TrendChart({ snapshots }: { snapshots: Snapshot[] }) {
               width="56"
               height="24"
               rx="12"
-              fill="#142A32"
+              fill="#1B2238"
             />
             <text
               x={points[points.length - 1].x}

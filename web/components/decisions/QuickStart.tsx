@@ -52,7 +52,7 @@ export function QuickStart({ onClose }: { onClose: () => void }) {
 
   return (
     <Dialog open title="New decision" onClose={onClose}>
-      <form className="grid gap-6" onSubmit={submit} noValidate>
+      <form className="grid grid-cols-[minmax(0,1fr)] gap-6" onSubmit={submit} noValidate>
         <div className="grid gap-2">
           <label htmlFor={`${ids}-title`} className="text-base font-semibold text-ink">
             What are you trying to decide?
@@ -82,7 +82,7 @@ export function QuickStart({ onClose }: { onClose: () => void }) {
           {QUICK_START_CHOICES.map((item) => (
             <label
               key={item.value}
-              className={`flex min-h-11 cursor-pointer items-center gap-3 rounded-2xl border px-4 py-2.5 text-sm ${choice === item.value ? "border-teal bg-teal-soft" : "border-line hover:bg-canvas"}`}
+              className={`flex min-h-11 cursor-pointer items-center gap-3 rounded-lg border px-4 py-2.5 text-sm ${choice === item.value ? "border-accent bg-accent-soft" : "border-line hover:bg-canvas"}`}
             >
               <input
                 type="radio"
@@ -105,7 +105,7 @@ export function QuickStart({ onClose }: { onClose: () => void }) {
         </fieldset>
 
         {errors.form ? (
-          <p role="alert" className="rounded-2xl bg-[#fdecec] px-4 py-3 text-sm text-danger">
+          <p role="alert" className="rounded-lg bg-danger-soft px-4 py-3 text-sm text-danger">
             {errors.form}
           </p>
         ) : null}

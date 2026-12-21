@@ -1,5 +1,6 @@
 "use client";
 
+import { HeatBar } from "../ui/Heat";
 import Link from "next/link";
 import { useId, useMemo, useRef, useState } from "react";
 import { Plus } from "lucide-react";
@@ -89,7 +90,7 @@ export function DecisionDetail({ id }: { id: string }) {
       <div className="rounded-card border border-line bg-surface p-8 shadow-card">
         <h1 className="text-2xl font-semibold">Decision not found</h1>
         <p className="mt-2 text-sm text-muted">Decisions are stored in this browser only. It may have been saved on another device or browser.</p>
-        <Link href="/decisions" className="mt-4 inline-flex min-h-11 items-center text-sm font-medium text-teal">
+        <Link href="/decisions" className="mt-4 inline-flex min-h-11 items-center text-sm font-medium text-accent">
           Back to decisions
         </Link>
       </div>
@@ -216,32 +217,32 @@ export function DecisionDetail({ id }: { id: string }) {
     .join(" · ");
 
   return (
-    <div className="relative z-10 grid gap-4 pb-16 xl:pr-24">
-      <Link href="/decisions" className="text-sm font-medium text-muted hover:text-ink">
+    <div className="grid grid-cols-[minmax(0,1fr)] gap-5">
+      <Link href="/decisions" className="inline-flex min-h-11 w-fit items-center text-sm font-medium text-muted hover:text-ink">
         All decisions
       </Link>
       <article className="rounded-card border border-line bg-surface p-6 shadow-card">
         <div className="flex flex-wrap items-start justify-between gap-4">
           <div className="min-w-0 flex-1">
-            <h1 className="break-words text-2xl font-semibold tracking-tight sm:text-3xl">{decision.title}</h1>
+            <h1 className="break-words text-2xl font-bold leading-tight sm:text-3xl">{decision.title}</h1>
             <div className="mt-3 flex flex-wrap items-center gap-2 text-sm">
-              <span className={`rounded-full px-3 py-1 font-medium ${resolved || readiness?.state === "ready_to_decide" ? "bg-teal-soft text-ink" : "bg-canvas text-ink"}`}>
+              <span className={`rounded-full px-3 py-1 font-medium ${resolved || readiness?.state === "ready_to_decide" ? "bg-accent-soft text-ink" : "bg-canvas text-ink"}`}>
                 {resolved ? "Resolved" : (readiness?.label ?? STAGE_LABELS[decision.stage])}
               </span>
               {score && score.overdueDays > 0 && !resolved ? (
-                <span className="rounded-full bg-[#fff6ee] px-3 py-1 font-medium text-warning-text">Overdue by {score.overdueDays} days</span>
+                <span className="rounded-full bg-ember-soft px-3 py-1 font-medium text-warning-text">Overdue by {score.overdueDays} days</span>
               ) : null}
               {progress ? <span className="text-muted">{progress}</span> : null}
             </div>
           </div>
-          <div className="text-right">
-            {score?.scored ? (
-              <>
-                <p className="text-3xl font-semibold tabular-nums">{score.debt}</p>
-                <p className="text-xs text-muted">debt score</p>
-              </>
+          <div className="w-full sm:w-56">
+            {resolved ? (
+              <p className="text-sm text-muted">Made. No longer adds debt.</p>
             ) : (
-              <p className="text-sm text-muted">Not scored</p>
+              <>
+                <p className="text-sm text-muted">Debt score</p>
+                <HeatBar className="mt-1" score={score?.debt ?? 0} scored={Boolean(score?.scored)} />
+              </>
             )}
           </div>
         </div>
@@ -262,7 +263,7 @@ export function DecisionDetail({ id }: { id: string }) {
       </article>
 
       {pageError ? (
-        <p role="alert" className="rounded-2xl bg-[#fdecec] px-4 py-3 text-sm text-danger">
+        <p role="alert" className="rounded-lg bg-danger-soft px-4 py-3 text-sm text-danger">
           {pageError}
         </p>
       ) : null}
@@ -284,7 +285,7 @@ export function DecisionDetail({ id }: { id: string }) {
               onClick={() => setTab(name)}
               onKeyDown={(event) => onTabKey(event, index)}
               className={`min-h-11 shrink-0 whitespace-nowrap rounded-t-xl border-b-2 px-4 text-sm ${
-                tab === name ? "border-teal font-semibold text-ink" : "border-transparent text-muted hover:text-ink"
+                tab === name ? "border-accent font-semibold text-ink" : "border-transparent text-muted hover:text-ink"
               }`}
             >
               {name}
@@ -296,7 +297,7 @@ export function DecisionDetail({ id }: { id: string }) {
           {tab === "Overview" ? (
             <div className="grid gap-6 text-sm">
               {resolved ? (
-                <div className="rounded-2xl bg-teal-soft px-4 py-3">
+                <div className="rounded-lg bg-accent-soft px-4 py-3">
                   <p className="font-semibold text-ink">Outcome · decided {formatDisplayDate(decision.resolvedDate ?? "")}</p>
                   <p className="mt-1 whitespace-pre-line leading-6 text-ink">{decision.resolutionNote || "No outcome recorded."}</p>
                 </div>
@@ -324,7 +325,7 @@ export function DecisionDetail({ id }: { id: string }) {
                     ))}
                   </ul>
                   {readiness.override ? (
-                    <p className="rounded-2xl bg-canvas px-3 py-2 text-muted">
+                    <p className="rounded-lg bg-canvas px-3 py-2 text-muted">
                       <span className="font-medium text-ink">Your note: </span>
                       {readiness.override}
                     </p>
@@ -476,7 +477,7 @@ export function DecisionDetail({ id }: { id: string }) {
 function Section({ title, children }: { title: string; children: React.ReactNode }) {
   return (
     <div className="grid gap-2 border-t border-line pt-4 first:border-t-0 first:pt-0">
-      <h3 className="text-xs font-semibold uppercase tracking-wide text-muted">{title}</h3>
+      <h3 className="text-sm font-semibold text-muted">{title}</h3>
       {children}
     </div>
   );
@@ -525,7 +526,7 @@ function BlockerWorkspace({
   const onToggle = handlers.onToggle;
 
   return (
-    <section aria-label={label} className="grid gap-4 rounded-2xl border border-line p-4 sm:p-5">
+    <section aria-label={label} className="grid gap-4 rounded-lg border border-line p-4 sm:p-5">
       <div className="flex flex-wrap items-start justify-between gap-3">
         <div className="min-w-0 flex-1">
           <p className="text-base font-semibold text-ink">{label}</p>
@@ -537,7 +538,7 @@ function BlockerWorkspace({
             {evidence.length ? ` · ${evidence.length} supporting ${evidence.length === 1 ? "note" : "notes"}` : ""}
           </p>
         </div>
-        <span className="rounded-full bg-[#fff6ee] px-3 py-1 text-xs font-medium text-warning-text">Active</span>
+        <span className="rounded-full bg-ember-soft px-3 py-1 text-xs font-medium text-warning-text">Active</span>
       </div>
       <div className="flex flex-wrap gap-2">
         <Button variant="secondary" aria-expanded={expanded} aria-controls={panelId} onClick={() => setExpanded((value) => !value)}>
@@ -578,7 +579,7 @@ function BlockerWorkspace({
           upstream ? (
             <p>
               Waits on{" "}
-              <Link href={`/decisions/${upstream.id}`} className="font-medium text-teal underline-offset-2 hover:underline">
+              <Link href={`/decisions/${upstream.id}`} className="font-medium text-accent underline-offset-2 hover:underline">
                 {upstream.title}
               </Link>{" "}
               <span className="text-muted">({upstream.resolvedDate ? "resolved" : STAGE_LABELS[upstream.stage].toLowerCase()})</span>
@@ -655,7 +656,7 @@ function ClearedBlockers({ decision }: { decision: Decision }) {
           const steps = actionsFor(decision, blocker.id).length;
           const evidence = evidenceFor(decision, blocker.id).length;
           return (
-            <li key={blocker.id} className="rounded-2xl bg-canvas px-4 py-3">
+            <li key={blocker.id} className="rounded-lg bg-canvas px-4 py-3">
               <span className="font-medium">{blockerGuide(blocker.type).label}:</span> <span className="break-words">{blocker.description || "No description"}</span>
               <span className="block text-muted">
                 Noticed {formatDisplayDate(blocker.identifiedDate)}
@@ -702,7 +703,7 @@ function StepList({ steps, onToggle }: { steps: NextAction[]; onToggle: (id: str
       {steps.map((action) => {
         const late = !action.done && action.followUpDate && compareISODate(action.followUpDate, today) === -1;
         return (
-          <li key={action.id} className="flex items-start gap-3 rounded-2xl border border-line px-4 py-3">
+          <li key={action.id} className="flex items-start gap-3 rounded-lg border border-line px-4 py-3">
             <input
               type="checkbox"
               className="mt-1 h-4 w-4"
@@ -743,7 +744,7 @@ function InlineStepForm({
   const [blockerId, setBlockerId] = useState("");
   const [error, setError] = useState("");
   return (
-    <div className="grid gap-3 rounded-2xl bg-canvas p-4">
+    <div className="grid gap-3 rounded-lg bg-canvas p-4">
       <Field id={`${idPrefix}-text`} label="Step" required error={error || undefined}>
         <input id={`${idPrefix}-text`} className={controlClass} value={description} onChange={(event) => setDescription(event.target.value)} />
       </Field>
@@ -806,7 +807,7 @@ function StepsPanel({
     const late = !action.done && action.followUpDate && compareISODate(action.followUpDate, today) === -1;
     const choices = blocker && blocker.status === "resolved" ? [...active, blocker] : active;
     return (
-      <li key={action.id} className="grid gap-2 rounded-2xl border border-line px-4 py-3 sm:grid-cols-[1fr_auto] sm:items-center">
+      <li key={action.id} className="grid gap-2 rounded-lg border border-line px-4 py-3 sm:grid-cols-[1fr_auto] sm:items-center">
         <div className="flex items-start gap-3">
           <input
             type="checkbox"
@@ -881,7 +882,7 @@ function HistoryPanel({ decision }: { decision: Decision }) {
       ) : (
         <ol className="mt-4 grid gap-2">
           {[...decision.events].reverse().map((event, index) => (
-            <li key={`${event.type}-${event.at}-${index}`} className="rounded-2xl bg-canvas px-4 py-3">
+            <li key={`${event.type}-${event.at}-${index}`} className="rounded-lg bg-canvas px-4 py-3">
               <span className="font-medium">{EVENT_LABELS[event.type]}</span>
               <span className="text-muted"> · {formatEventTime(event.at)}</span>
               {event.note ? <span className="mt-1 block break-words">{event.note}</span> : null}
@@ -945,7 +946,7 @@ function ResolveDialog({
           <textarea id="resolve-note" className={`${controlClass} min-h-20`} value={outcome} onChange={(event) => setOutcome(event.target.value)} />
         </Field>
         {active.length > 0 ? (
-          <div className="rounded-2xl bg-[#fff6ee] px-4 py-3 text-sm text-warning-text">
+          <div className="rounded-lg bg-ember-soft px-4 py-3 text-sm text-warning-text">
             <p className="font-medium">
               {active.length} {active.length === 1 ? "blocker is" : "blockers are"} still active:
             </p>

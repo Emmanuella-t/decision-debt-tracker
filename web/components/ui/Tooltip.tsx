@@ -27,7 +27,7 @@ export function Tooltip({ label, text }: { label: string; text: string }) {
         <span
           id={id}
           role="tooltip"
-          className="absolute left-1/2 top-8 z-20 w-64 -translate-x-1/2 rounded-2xl bg-ink px-3 py-2 text-left text-xs font-normal leading-5 text-white shadow-card"
+          className="absolute left-1/2 top-8 z-20 w-64 -translate-x-1/2 rounded-lg bg-ink px-3 py-2 text-left text-xs font-normal leading-5 text-white shadow-card"
         >
           {text}
         </span>

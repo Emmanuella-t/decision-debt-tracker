@@ -5,10 +5,10 @@ type ButtonProps = React.ButtonHTMLAttributes<HTMLButtonElement> & {
 };
 
 const variants: Record<NonNullable<ButtonProps["variant"]>, string> = {
-  primary: "bg-teal text-white hover:bg-[#14685f] disabled:bg-teal/50",
-  secondary: "border border-line bg-surface text-ink hover:bg-canvas",
+  primary: "bg-accent text-white hover:bg-accent-strong disabled:bg-accent/50",
+  secondary: "border border-line-strong bg-surface text-ink hover:bg-canvas",
   ghost: "text-muted hover:bg-canvas hover:text-ink",
-  danger: "bg-danger text-white hover:bg-[#841f1f]",
+  danger: "bg-danger text-white hover:brightness-90",
 };
 
 export function Button({ variant = "primary", className, type = "button", ...props }: ButtonProps) {
@@ -16,7 +16,7 @@ export function Button({ variant = "primary", className, type = "button", ...pro
     <button
       type={type}
       className={cn(
-        "inline-flex min-h-11 items-center justify-center gap-2 rounded-full px-5 text-sm font-semibold transition-colors duration-200 ease-soft disabled:cursor-not-allowed",
+        "press inline-flex min-h-11 items-center justify-center gap-2 rounded-lg px-4 text-sm font-semibold disabled:cursor-not-allowed",
         variants[variant],
         className,
       )}

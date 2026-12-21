@@ -51,8 +51,8 @@ export function SuggestionCard({
   const base = `suggest-${suggestion.key.replace(/[^a-z0-9-]/gi, "-")}`;
 
   return (
-    <div className="rounded-2xl border border-teal/30 bg-teal-soft/60 p-4 text-sm">
-      <p className="flex items-center gap-2 text-xs font-semibold uppercase tracking-wide text-teal">
+    <div className="rounded-lg border border-accent/30 bg-accent-soft/60 p-4 text-sm">
+      <p className="flex items-center gap-2 text-sm font-semibold text-accent">
         <Lightbulb className="h-4 w-4" aria-hidden="true" />
         Suggested step
       </p>
@@ -116,8 +116,8 @@ export function SuggestionCard({
 
 const STATUS_STYLES: Record<EvidenceStatus, string> = {
   unverified: "bg-canvas text-ink",
-  reviewed: "bg-teal-soft text-ink",
-  challenged: "bg-[#fff6ee] text-warning-text",
+  reviewed: "bg-accent-soft text-ink",
+  challenged: "bg-ember-soft text-warning-text",
 };
 
 /** The evidence name, or the start of the finding or question when no name was given. */
@@ -149,7 +149,7 @@ export function EvidenceItem({
     }
   }
   return (
-    <li className="grid gap-2 rounded-2xl border border-line p-4 text-sm">
+    <li className="grid gap-2 rounded-lg border border-line p-4 text-sm">
       <div className="flex flex-wrap items-center gap-2">
         {item.title ? <span className="font-semibold text-ink">{item.title}</span> : null}
         {open ? <span className="rounded-full bg-canvas px-2.5 py-0.5 text-xs font-medium text-ink">Open question</span> : <StatusBadge status={item.status} />}
@@ -177,7 +177,7 @@ export function EvidenceItem({
           href={item.url}
           target="_blank"
           rel="noopener noreferrer nofollow"
-          className="inline-flex min-h-11 items-center gap-1 justify-self-start text-sm font-medium text-teal underline-offset-2 hover:underline"
+          className="inline-flex min-h-11 items-center gap-1 justify-self-start text-sm font-medium text-accent underline-offset-2 hover:underline"
         >
           {host}
           <ExternalLink className="h-3.5 w-3.5" aria-hidden="true" />
@@ -316,7 +316,7 @@ export function EvidenceDialog({
           <p className="text-sm text-muted">&ldquo;Reviewed&rdquo; means you judged it usable, not that it&apos;s verified.</p>
           <div className="flex flex-wrap gap-2">
             {(["unverified", "reviewed", "challenged"] as const).map((status) => (
-              <label key={status} className={`inline-flex min-h-11 items-center gap-2 rounded-full border px-4 text-sm ${entry.status === status ? "border-teal bg-teal-soft" : "border-line"}`}>
+              <label key={status} className={`inline-flex min-h-11 items-center gap-2 rounded-full border px-4 text-sm ${entry.status === status ? "border-accent bg-accent-soft" : "border-line"}`}>
                 <input type="radio" name="ev-status" checked={entry.status === status} onChange={() => set("status", status)} />
                 {EVIDENCE_STATUS_LABELS[status]}
               </label>
@@ -401,10 +401,10 @@ export function ClearBlockerDialog({
   return (
     <Dialog open wide title="Clear this blocker?" description="Check what was agreed would clear it. Nothing is cleared automatically." onClose={onClose}>
       <div className="grid gap-4 text-sm">
-        <section className="rounded-2xl bg-canvas p-4">
-          <p className="text-xs font-semibold uppercase tracking-wide text-muted">{blockerGuide(blocker.type).label}</p>
+        <section className="rounded-lg bg-canvas p-4">
+          <p className="text-sm font-semibold text-muted">{blockerGuide(blocker.type).label}</p>
           <p className="mt-1 whitespace-pre-line font-medium text-ink">{blocker.description}</p>
-          <p className="mt-3 text-xs font-semibold uppercase tracking-wide text-muted">What would clear it</p>
+          <p className="mt-3 text-sm font-semibold text-muted">What would clear it</p>
           <p className="mt-1 whitespace-pre-line text-ink">{hasCriteria ? blocker.resolvesWhen : "No clearing criteria were written down."}</p>
         </section>
         <section>
@@ -441,7 +441,7 @@ export function ClearBlockerDialog({
           <p className="text-xs text-muted">&ldquo;Reviewed&rdquo; means someone using this app marked it reviewed. The app doesn&apos;t verify evidence.</p>
         ) : null}
         {openItems.length > 0 ? (
-          <div className="rounded-2xl bg-[#fff6ee] px-4 py-3 text-warning-text">
+          <div className="rounded-lg bg-ember-soft px-4 py-3 text-warning-text">
             <p className="font-medium">Still open:</p>
             <ul className="mt-1 list-disc pl-5">
               {openItems.map((item) => (
@@ -464,7 +464,7 @@ export function ClearBlockerDialog({
             { value: "not_applicable" as const, label: "The criteria don't apply", hint: "Explain why." },
             { value: "override" as const, label: "Clear it anyway", hint: "Explain why it's no longer in the way." },
           ].map((option) => (
-            <label key={option.value} className={`flex min-h-11 items-start gap-3 rounded-2xl border px-4 py-3 ${how === option.value ? "border-teal bg-teal-soft" : "border-line"} ${option.disabled ? "opacity-60" : ""}`}>
+            <label key={option.value} className={`flex min-h-11 items-start gap-3 rounded-lg border px-4 py-3 ${how === option.value ? "border-accent bg-accent-soft" : "border-line"} ${option.disabled ? "opacity-60" : ""}`}>
               <input type="radio" className="mt-1" name="clear-how" disabled={option.disabled} checked={how === option.value} onChange={() => { setHow(option.value); setError(""); }} />
               <span>
                 <span className="block font-medium text-ink">{option.label}</span>
@@ -516,7 +516,7 @@ export function ReadinessDialog({ decision, onClose, save }: { decision: Decisio
       onClose={onClose}
     >
       {remaining > 0 ? (
-        <p className="mb-4 rounded-2xl bg-[#fff6ee] px-4 py-3 text-sm text-warning-text">
+        <p className="mb-4 rounded-lg bg-ember-soft px-4 py-3 text-sm text-warning-text">
           {remaining} {remaining === 1 ? "blocker is" : "blockers are"} still active. The stage won&apos;t change to Ready to decide until they&apos;re cleared.
         </p>
       ) : null}

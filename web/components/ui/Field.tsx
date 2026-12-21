@@ -29,7 +29,7 @@ export function Field({ id, label, required, hint, error, children }: FieldProps
           {hint}
         </p>
       ) : null}
-      <div className={cn(error && "rounded-2xl ring-2 ring-danger/30")}>{children}</div>
+      <div className={cn(error && "rounded-lg ring-2 ring-danger/30")}>{children}</div>
       {error ? (
         <p id={errorId} role="alert" className="text-sm text-danger">
           {error}
@@ -40,4 +40,4 @@ export function Field({ id, label, required, hint, error, children }: FieldProps
 }
 
 export const controlClass =
-  "w-full rounded-2xl border border-line bg-surface px-4 py-3 text-sm text-ink outline-none";
+  "min-h-11 w-full rounded-lg border border-control bg-surface px-4 py-2.5 text-[15px] text-ink outline-none placeholder:text-muted focus-visible:border-accent";
