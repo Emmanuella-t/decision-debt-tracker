@@ -2,6 +2,8 @@
 
 import { HeatBar, heatTextColor } from "../ui/Heat";
 import { Why } from "../ui/Why";
+import { Late } from "../ui/Late";
+import { ArrowLeft } from "lucide-react";
 import Link from "next/link";
 import { useId, useMemo, useRef, useState } from "react";
 import { Plus } from "lucide-react";
@@ -207,20 +209,12 @@ export function DecisionDetail({ id }: { id: string }) {
   const best = guidance.best;
   const bestKey = best.kind === "suggestion" ? best.suggestion.key : best.kind === "action" ? `action-${decision.actions[best.index]?.id}` : "none";
   const bestBlockerId = (best.kind === "suggestion" ? best.suggestion.blockerId : best.kind === "action" ? decision.actions[best.index]?.blockerId : null) ?? "";
-  const doneSteps = decision.actions.length - openSteps.length;
-  const progress = [
-    !resolved && active.length ? `${active.length} ${active.length === 1 ? "blocker" : "blockers"}` : null,
-    decision.blockedWork.length ? `${decision.blockedWork.length} ${decision.blockedWork.length === 1 ? "work item" : "work items"} waiting` : null,
-    doneSteps ? `${doneSteps} ${doneSteps === 1 ? "step" : "steps"} completed` : null,
-    openSteps.length ? `${openSteps.length} ${doneSteps ? "remaining" : openSteps.length === 1 ? "open step" : "open steps"}` : null,
-  ]
-    .filter(Boolean)
-    .join(" · ");
 
   return (
     <div className="grid grid-cols-[minmax(0,1fr)] gap-5">
-      <Link href="/decisions" className="inline-flex min-h-11 w-fit items-center text-sm font-medium text-muted hover:text-ink">
-        All decisions
+      <Link href="/decisions" className="inline-flex min-h-11 w-fit items-center gap-1.5 text-sm font-medium text-muted hover:text-ink">
+        <ArrowLeft size={16} aria-hidden="true" />
+        Back<span className="sr-only"> to all decisions</span>
       </Link>
       <article className="rounded-card border border-line bg-surface p-6 shadow-card">
         <div className="flex flex-wrap items-start justify-between gap-4">
@@ -231,11 +225,8 @@ export function DecisionDetail({ id }: { id: string }) {
                 {resolved ? "Resolved" : (readiness?.label ?? STAGE_LABELS[decision.stage])}
               </span>
               {score && score.overdueDays > 0 && !resolved ? (
-                <span className="rounded-full bg-ember-soft px-3 py-1 font-medium text-warning-text">
-                  {score.overdueDays}d late<span className="sr-only"> (overdue by {score.overdueDays} days)</span>
-                </span>
+                <Late days={score.overdueDays} className="rounded-full bg-ember-soft px-3 py-1" />
               ) : null}
-              {progress ? <span className="text-muted">{progress}</span> : null}
             </div>
           </div>
           <div className="w-full sm:w-56">
@@ -327,17 +318,16 @@ export function DecisionDetail({ id }: { id: string }) {
               {!resolved ? (
                 <GuidanceCard
                   key={bestKey}
-                  heading="Start here"
+                  heading="Next step"
                   decision={decision}
                   best={guidance.best}
                   onAddInfo={() => setEvidenceTarget({ blockerId: bestBlockerId })}
-                  onViewSteps={() => setTab("Next steps")}
                   {...handlers}
                 />
               ) : null}
 
               {readiness ? (
-                <Disclosure label={`Why: ${readiness.label}`}>
+                <Disclosure label="Readiness">
                   <ul className="grid gap-1 leading-6 text-ink">
                     {readiness.reasons.map((reason) => (
                       <li key={reason} className="break-words">

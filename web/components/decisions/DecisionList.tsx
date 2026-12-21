@@ -1,22 +1,21 @@
 "use client";
 
 import Link from "next/link";
-import { useMemo, useState } from "react";
-import { summarize } from "../../lib/analytics";
+import { useState } from "react";
 import { STAGE_LABELS } from "../../lib/blockers";
 import { activeBlockers, isBlocked, isValidRecord, withDebt } from "../../lib/data/decisions";
 import { formatDisplayDate } from "../../lib/dates";
 import { useAppState } from "../providers/AppState";
 import { QuickStart } from "./QuickStart";
-import { Check } from "lucide-react";
+import { Check, OctagonAlert } from "lucide-react";
 import { HeatBar } from "../ui/Heat";
+import { Late, StagePips } from "../ui/Late";
 
 export function DecisionList() {
   const { ready, decisions } = useAppState();
   const [filter, setFilter] = useState<"open" | "resolved" | "all">("open");
   const [query, setQuery] = useState("");
   const [wizardOpen, setWizardOpen] = useState(false);
-  const summary = useMemo(() => summarize(decisions, new Date()), [decisions]);
 
   const rows = decisions
     .filter((decision) => {
@@ -49,9 +48,6 @@ export function DecisionList() {
       <div className="flex flex-wrap items-end justify-between gap-3">
         <div>
           <h1 className="font-display text-4xl font-bold uppercase leading-none">All decisions</h1>
-          <p className="mt-2 text-muted">
-            {summary.openCount} open · {decisions.filter((decision) => decision.resolvedDate).length} resolved
-          </p>
         </div>
       </div>
 
@@ -96,18 +92,20 @@ export function DecisionList() {
                 <span className="min-w-0">
                   <span className="block text-[17px] font-semibold leading-snug group-hover:underline">{decision.title}</span>
                   <span className="mt-1.5 flex flex-wrap items-center gap-x-3 gap-y-1 text-sm text-muted">
-                    <span className="font-medium text-ink">{STAGE_LABELS[decision.stage]}</span>
+                    {decision.resolvedDate ? null : (
+                      <StagePips step={decision.stage === "new" ? 0 : decision.stage === "under_review" ? 1 : 2} label={STAGE_LABELS[decision.stage]} />
+                    )}
                     {isBlocked(decision) ? (
-                      <span className="font-medium text-ember-text">
-                        {activeBlockers(decision).length} {activeBlockers(decision).length === 1 ? "blocker" : "blockers"}
+                      <span className="inline-flex items-center gap-1 font-medium text-ember-text">
+                        <OctagonAlert size={14} aria-hidden="true" />
+                        {activeBlockers(decision).length}
+                        <span className="sr-only"> {activeBlockers(decision).length === 1 ? "blocker" : "blockers"}</span>
                       </span>
                     ) : null}
                     {decision.department || decision.category ? <span>{decision.department || decision.category}</span> : null}
                     {decision.resolvedDate ? <span>{formatDisplayDate(decision.resolvedDate)}</span> : null}
                     {score && score.overdueDays > 0 && !decision.resolvedDate ? (
-                      <span className="font-semibold text-ember-text">
-                        {score.overdueDays}d late<span className="sr-only"> ({score.overdueDays} days past target)</span>
-                      </span>
+                      <Late days={score.overdueDays} />
                     ) : null}
                   </span>
                 </span>

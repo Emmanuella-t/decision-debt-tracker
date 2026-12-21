@@ -14,6 +14,7 @@ import { QuickStart } from "../decisions/QuickStart";
 import { Mark } from "../brand/Mark";
 import { heatColor } from "../ui/Heat";
 import { Why } from "../ui/Why";
+import { Late } from "../ui/Late";
 import { Button } from "../ui/Button";
 
 /** Scored first, highest score first; unrated at the end. */
@@ -74,9 +75,7 @@ export function DashboardView() {
                     <span className="num w-4 shrink-0 text-lg text-muted">{index + 1}</span>
                     <span className="min-w-0 flex-1 truncate text-[15px] font-medium">{decision.title}</span>
                     {decision.overdueDays > 0 ? (
-                      <span className="hidden shrink-0 text-sm font-semibold text-ember-text sm:inline">
-                        {decision.overdueDays}d late<span className="sr-only"> ({decision.overdueDays} days past target)</span>
-                      </span>
+                      <Late days={decision.overdueDays} className="hidden text-sm sm:inline-flex" />
                     ) : null}
                     <span className="flex shrink-0 items-center gap-1.5">
                       <span className="h-2.5 w-2.5 rounded-full" style={{ backgroundColor: heatColor(decision.debt) }} aria-hidden="true" />
@@ -185,17 +184,26 @@ function Figure({
   term: string;
   children?: React.ReactNode;
 }) {
+  const [open, setOpen] = useState(false);
   return (
     <div className="flex min-w-0 flex-col bg-surface p-3 sm:p-5">
-      <h2 className="text-sm font-medium leading-tight text-muted">{label}</h2>
+      <h2 className="text-sm font-medium leading-tight text-muted">
+        <button
+          type="button"
+          aria-expanded={open}
+          onClick={() => setOpen((value) => !value)}
+          className="press -mx-1 -my-2 inline-flex min-h-11 items-center rounded-md px-1 text-left underline decoration-dotted underline-offset-4 hover:text-ink"
+        >
+          {label}
+          <span className="sr-only">: how it&apos;s worked out</span>
+        </button>
+      </h2>
       <p className="mt-auto pt-3">
         <span className="num text-4xl leading-none sm:text-5xl xl:text-6xl">{value}</span>
         {suffix ? <span className="num ml-0.5 text-base text-muted sm:text-lg">{suffix}</span> : null}
       </p>
       {children ? <p className="mt-1 text-xs font-medium">{children}</p> : null}
-      <Why className="-ml-1.5 mt-1" name={`How is ${label.toLowerCase()} worked out?`}>
-        {term}
-      </Why>
+      {open ? <p className="mt-2 text-xs leading-relaxed text-muted">{term}</p> : null}
     </div>
   );
 }

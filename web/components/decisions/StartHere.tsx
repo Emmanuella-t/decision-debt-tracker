@@ -98,7 +98,7 @@ export function GuidanceCard({
   return (
     <section className={shell} aria-labelledby={`${ids}-text`}>
       {heading ? <p className="text-sm font-semibold text-accent">{heading}</p> : null}
-      {blocker && !compact ? <p className="mt-1 text-sm text-muted">Holding it up: {blockerGuide(blocker.type).label}</p> : null}
+      {blocker && !compact ? <span className="sr-only">Holding it up: {blockerGuide(blocker.type).label}</span> : null}
       <p id={`${ids}-text`} className={`mt-2 break-words font-semibold leading-snug text-ink ${compact ? "text-base" : "text-xl"}`}>
         {text}
       </p>
@@ -183,7 +183,7 @@ export function GuidanceCard({
           ) : suggestion ? (
             <>
               <Button onClick={() => setMode(suggestion.ask ? "answer" : "step")}>
-                Work on this
+                Start
                 <ArrowRight className="h-4 w-4" aria-hidden="true" />
               </Button>
               <Button variant="ghost" onClick={() => handlers.onDismiss(suggestion)}>

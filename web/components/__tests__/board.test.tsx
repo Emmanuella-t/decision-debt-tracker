@@ -148,7 +148,7 @@ describe("quick start", () => {
         <QuickStart onClose={() => {}} />
       </AppStateProvider>,
     );
-    expect(screen.getByLabelText("Still thinking")).toBeTruthy();
+    expect(screen.getByLabelText(/^Thinking/)).toBeTruthy();
     expect(document.body.textContent).not.toContain("—");
   });
 

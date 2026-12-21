@@ -5,8 +5,9 @@ import { blockerGuide } from "../../lib/blockers";
 import { formatDisplayDate } from "../../lib/dates";
 import type { Decision } from "../../lib/types";
 import { cn } from "../../lib/cn";
-import { Clock, Hourglass } from "lucide-react";
+import { Clock, Flag, Hourglass } from "lucide-react";
 import { HeatBar } from "../ui/Heat";
+import { Late } from "../ui/Late";
 
 function days(n: number) {
   return n === 1 ? "1 day" : `${n} days`;
@@ -52,11 +53,10 @@ export function DecisionCard({
           {decision.daysOpen}d<span className="sr-only"> open ({days(decision.daysOpen)})</span>
         </span>
         {decision.overdueDays > 0 ? (
-          <span className="font-semibold text-ember-text">
-            {decision.overdueDays}d late<span className="sr-only"> ({days(decision.overdueDays)} past target)</span>
-          </span>
+          <Late days={decision.overdueDays} />
         ) : decision.dueDate ? (
-          <span>
+          <span className="inline-flex items-center gap-1">
+            <Flag size={14} aria-hidden="true" />
             <span className="sr-only">Target </span>
             {formatDisplayDate(decision.dueDate)}
           </span>

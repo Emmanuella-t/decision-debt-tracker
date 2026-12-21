@@ -2,7 +2,7 @@
 
 import { useRouter } from "next/navigation";
 import { useId, useState } from "react";
-import { ArrowRight, Lock } from "lucide-react";
+import { ArrowRight, CircleHelp, Hourglass, Lightbulb, Link2, Lock, Scale, Search, Users, type LucideIcon } from "lucide-react";
 import { QUICK_START_CHOICES } from "../../lib/blockers";
 import { TITLE_MAX } from "../../lib/constants";
 import { localTodayISO } from "../../lib/dates";
@@ -16,14 +16,14 @@ import { controlClass } from "../ui/Field";
 import { DecisionWizard } from "./DecisionWizard";
 
 /** Short labels for the quick-start choices. The stored blocker types come from the library, unchanged. */
-const SHORT: Record<string, string> = {
-  information: "Need more info",
-  waiting: "Waiting on someone",
-  options: "Comparing options",
-  alignment: "Not aligned yet",
-  dependency: "Blocked by a decision",
-  unsure: "Not sure",
-  nothing: "Still thinking",
+const SHORT: Record<string, { label: string; Icon: LucideIcon }> = {
+  information: { label: "Need info", Icon: Search },
+  waiting: { label: "Waiting", Icon: Hourglass },
+  options: { label: "Comparing", Icon: Scale },
+  alignment: { label: "Not aligned", Icon: Users },
+  dependency: { label: "Blocked", Icon: Link2 },
+  unsure: { label: "Unsure", Icon: CircleHelp },
+  nothing: { label: "Thinking", Icon: Lightbulb },
 };
 
 export function QuickStart({ onClose }: { onClose: () => void }) {
@@ -66,7 +66,7 @@ export function QuickStart({ onClose }: { onClose: () => void }) {
       <form className="grid grid-cols-[minmax(0,1fr)] gap-6" onSubmit={submit} noValidate>
         <div className="grid gap-2">
           <label htmlFor={`${ids}-title`} className="text-base font-semibold text-ink">
-            What are you trying to decide?
+            What are you deciding?
           </label>
           <textarea
             id={`${ids}-title`}
@@ -88,8 +88,8 @@ export function QuickStart({ onClose }: { onClose: () => void }) {
           ) : null}
         </div>
 
-        <fieldset className="grid gap-2 sm:grid-cols-2" aria-describedby={errors.choice ? `${ids}-choice-error` : undefined}>
-          <legend className="mb-2 text-base font-semibold text-ink sm:col-span-2">What&apos;s holding you up?</legend>
+        <fieldset className="grid grid-cols-2 gap-2" aria-describedby={errors.choice ? `${ids}-choice-error` : undefined}>
+          <legend className="mb-2 text-base font-semibold text-ink">What&apos;s stuck?</legend>
           {QUICK_START_CHOICES.map((item) => (
             <label
               key={item.value}
@@ -105,7 +105,20 @@ export function QuickStart({ onClose }: { onClose: () => void }) {
                   setErrors((current) => ({ ...current, choice: undefined }));
                 }}
               />
-              <span className="text-ink">{SHORT[item.value] ?? item.label}</span>
+              {SHORT[item.value] ? (
+                <>
+                  {(() => {
+                    const { Icon } = SHORT[item.value];
+                    return <Icon size={16} className="shrink-0 text-muted" aria-hidden="true" />;
+                  })()}
+                  <span className="text-ink">
+                    {SHORT[item.value].label}
+                    <span className="sr-only">: {item.label}</span>
+                  </span>
+                </>
+              ) : (
+                <span className="text-ink">{item.label}</span>
+              )}
             </label>
           ))}
           {errors.choice ? (
@@ -117,7 +130,7 @@ export function QuickStart({ onClose }: { onClose: () => void }) {
 
         <p className="-mt-2 flex items-center gap-1.5 text-sm text-muted">
           <Lock size={14} aria-hidden="true" />
-          Saved in this browser only.
+          Stays in this browser.
         </p>
 
         {errors.form ? (
@@ -128,7 +141,7 @@ export function QuickStart({ onClose }: { onClose: () => void }) {
 
         <div className="flex flex-wrap items-center justify-between gap-3">
           <Button variant="ghost" onClick={() => setAdvanced(draftFromAnswers())}>
-            More details
+            Details
           </Button>
           <Button type="submit" disabled={saving}>
             {saving ? "Saving…" : "Next step"}
