@@ -99,7 +99,7 @@ export function Dialog({ open, title, description, onClose, children, wide }: Di
       >
         <div className="flex items-start justify-between gap-4">
           <div>
-            <h2 id={titleId} className="text-xl font-bold text-ink">
+            <h2 id={titleId} className="font-display text-2xl leading-tight text-ink">
               {title}
             </h2>
             {description ? (

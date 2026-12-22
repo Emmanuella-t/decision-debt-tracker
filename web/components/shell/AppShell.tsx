@@ -45,9 +45,12 @@ function TopBar() {
   return (
     <header className="sticky top-0 z-30 border-b border-line bg-surface/95 backdrop-blur-sm">
       <div className="mx-auto flex w-full max-w-[1360px] items-center gap-3 px-4 sm:px-6 lg:px-8">
-        <Link href="/dashboard" className="press flex min-h-14 shrink-0 items-center gap-2.5 rounded-lg pr-2">
+        <Link
+          href="/dashboard"
+          className="press flex min-h-14 shrink-0 items-center gap-2.5 rounded-lg pr-2"
+        >
           <Mark size={30} className="brand-mark" />
-          <span className="font-display text-xl font-bold uppercase leading-none tracking-[0.01em] text-ink">
+          <span className="text-[15px] font-semibold uppercase leading-none tracking-[0.1em] text-ink">
             Decision Debt <span className="hidden sm:inline">Tracker</span>
           </span>
         </Link>
@@ -57,7 +60,7 @@ function TopBar() {
         <button
           type="button"
           onClick={() => setAdding(true)}
-          className="press ml-auto inline-flex min-h-11 items-center gap-2 rounded-lg bg-accent px-4 text-sm font-semibold text-white hover:bg-accent-strong"
+          className="press ml-auto inline-flex min-h-11 items-center gap-2 whitespace-nowrap rounded-lg bg-accent px-4 text-sm font-semibold text-white hover:bg-accent-strong"
         >
           <Plus size={16} aria-hidden="true" />
           Add decision
@@ -73,11 +76,25 @@ function TopBar() {
   );
 }
 
-function NavLinks({ pathname, compact }: { pathname: string; compact?: boolean }) {
+function NavLinks({
+  pathname,
+  compact,
+}: {
+  pathname: string;
+  compact?: boolean;
+}) {
   return (
-    <ul className={cn("flex items-center whitespace-nowrap", compact ? "justify-between" : "gap-1")}>
+    <ul
+      className={cn(
+        "flex items-center whitespace-nowrap",
+        compact ? "justify-between" : "gap-1",
+      )}
+    >
       {links.map((link) => {
-        const active = pathname === link.href || pathname.startsWith(`${link.href}/`) || (link.href === "/dashboard" && pathname === "/");
+        const active =
+          pathname === link.href ||
+          pathname.startsWith(`${link.href}/`) ||
+          (link.href === "/dashboard" && pathname === "/");
         return (
           <li key={link.href}>
             <Link
@@ -86,11 +103,21 @@ function NavLinks({ pathname, compact }: { pathname: string; compact?: boolean }
               className={cn(
                 "press relative inline-flex min-h-11 items-center rounded-lg font-medium",
                 compact ? "px-2 text-[15px]" : "px-3 text-[15px]",
-                active ? "text-ink" : "text-muted hover:bg-canvas hover:text-ink",
+                active
+                  ? "text-ink"
+                  : "text-muted hover:bg-canvas hover:text-ink",
               )}
             >
               {link.label}
-              {active ? <span aria-hidden="true" className={cn("absolute bottom-0.5 h-0.5 rounded-full bg-ink", compact ? "inset-x-2" : "inset-x-3")} /> : null}
+              {active ? (
+                <span
+                  aria-hidden="true"
+                  className={cn(
+                    "absolute bottom-0.5 h-0.5 rounded-full bg-ink",
+                    compact ? "inset-x-2" : "inset-x-3",
+                  )}
+                />
+              ) : null}
             </Link>
           </li>
         );
@@ -104,7 +131,10 @@ function SampleBanner() {
   const [confirming, setConfirming] = useState(false);
   if (sampleIds.length === 0) return null;
   return (
-    <section aria-label="Sample team" className="mb-4 flex flex-wrap items-center justify-between gap-x-4 gap-y-2 rounded-card bg-ink px-4 py-3 text-[15px] text-white sm:px-5">
+    <section
+      aria-label="Sample team"
+      className="mb-4 flex flex-wrap items-center justify-between gap-x-4 gap-y-2 rounded-card bg-ink px-4 py-3 text-[15px] text-white sm:px-5"
+    >
       <p>Sample team. Examples only.</p>
       <button
         type="button"
@@ -113,7 +143,9 @@ function SampleBanner() {
       >
         Clear sample team
       </button>
-      {confirming ? <ClearSampleDialog onClose={() => setConfirming(false)} /> : null}
+      {confirming ? (
+        <ClearSampleDialog onClose={() => setConfirming(false)} />
+      ) : null}
     </section>
   );
 }
@@ -122,7 +154,10 @@ function Notice() {
   const { notice, dismissNotice } = useAppState();
   if (!notice) return null;
   return (
-    <div className="mb-4 flex items-center justify-between gap-3 rounded-card border border-line bg-surface py-1.5 pl-4 pr-1.5 text-[15px]" role="status">
+    <div
+      className="mb-4 flex items-center justify-between gap-3 rounded-card border border-line bg-surface py-1.5 pl-4 pr-1.5 text-[15px]"
+      role="status"
+    >
       <p>{notice}</p>
       <button
         type="button"

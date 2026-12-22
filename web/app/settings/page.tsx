@@ -16,12 +16,19 @@ export default function SettingsPage() {
   const [error, setError] = useState<string | null>(null);
   const value = name ?? preferences.displayName;
 
-  if (!ready) return <p className="text-muted">Loading settings…</p>;
+  // The heading paints with the server HTML; only the content waits for saved data.
+  if (!ready)
+    return (
+      <div className="grid gap-5">
+        <h1 className="font-display font-normal uppercase tracking-[-0.01em] text-4xl leading-none">Settings</h1>
+        <p className="text-muted">Loading settings…</p>
+      </div>
+    );
 
   return (
     <div className="grid max-w-3xl grid-cols-[minmax(0,1fr)] gap-5">
       <header>
-        <h1 className="font-display text-4xl font-bold uppercase leading-none">Settings</h1>
+        <h1 className="font-display font-normal uppercase tracking-[-0.01em] text-4xl leading-none">Settings</h1>
       </header>
 
       <form

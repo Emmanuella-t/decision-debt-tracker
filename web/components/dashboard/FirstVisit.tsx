@@ -217,7 +217,7 @@ export function FirstVisit({
           <h1>
             <label
               htmlFor={`${ids}-title`}
-              className="font-display text-4xl font-bold uppercase leading-[0.95] sm:text-6xl"
+              className="font-display font-normal uppercase tracking-[-0.01em] text-4xl leading-[0.95] sm:text-6xl"
             >
               What have you been putting off?
             </label>
@@ -270,7 +270,7 @@ export function FirstVisit({
             <h1
               ref={headingRef}
               tabIndex={-1}
-              className="font-display text-4xl font-bold uppercase leading-[0.95] outline-none sm:text-5xl"
+              className="font-display font-normal uppercase tracking-[-0.01em] text-4xl leading-[0.95] outline-none sm:text-5xl"
             >
               {matter ? "How much does it matter?" : "How heavy does it feel?"}
             </h1>
@@ -331,7 +331,7 @@ export function FirstVisit({
         <h1
           ref={headingRef}
           tabIndex={-1}
-          className="text-lg font-semibold outline-none"
+          className="font-display text-2xl leading-tight outline-none"
         >
           {title.trim()}
         </h1>

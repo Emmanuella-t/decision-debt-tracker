@@ -17,12 +17,19 @@ export default function InsightsPage() {
   const departments = useMemo(() => debtByDepartment(summary.open), [summary.open]);
   const resolved = decisions.filter((decision) => decision.resolvedDate).length;
 
-  if (!ready) return <p className="text-muted">Loading insights…</p>;
+  // The heading paints with the server HTML; only the content waits for saved data.
+  if (!ready)
+    return (
+      <div className="grid gap-5">
+        <h1 className="font-display font-normal uppercase tracking-[-0.01em] text-4xl leading-none">Insights</h1>
+        <p className="text-muted">Loading insights…</p>
+      </div>
+    );
 
   return (
     <div className="grid grid-cols-[minmax(0,1fr)] gap-5">
       <header className="max-w-2xl">
-        <h1 className="font-display text-4xl font-bold uppercase leading-none">Insights</h1>
+        <h1 className="font-display font-normal uppercase tracking-[-0.01em] text-4xl leading-none">Insights</h1>
         <Why className="-ml-1.5" name="What do these figures include?" label="What's counted?">
           These figures use the web scoring curve and only include decisions saved in this browser. Resolved decisions are left out of current debt.
         </Why>

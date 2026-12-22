@@ -42,13 +42,20 @@ export function DecisionList() {
       score: isValidRecord(decision) ? withDebt(decision, new Date()) : null,
     }));
 
-  if (!ready) return <p className="text-muted">Loading decisions…</p>;
+  // The heading paints with the server HTML; only the content waits for saved data.
+  if (!ready)
+    return (
+      <div className="grid gap-5">
+        <h1 className="font-display font-normal uppercase tracking-[-0.01em] text-4xl leading-none">All decisions</h1>
+        <p className="text-muted">Loading decisions…</p>
+      </div>
+    );
 
   return (
     <div className="grid grid-cols-[minmax(0,1fr)] gap-5">
       <div className="flex flex-wrap items-end justify-between gap-3">
         <div>
-          <h1 className="font-display text-4xl font-bold uppercase leading-none">All decisions</h1>
+          <h1 className="font-display font-normal uppercase tracking-[-0.01em] text-4xl leading-none">All decisions</h1>
         </div>
       </div>
 

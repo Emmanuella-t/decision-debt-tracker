@@ -337,7 +337,7 @@ export function DecisionDetail({ id }: { id: string }) {
       <article className="rounded-card border border-line bg-surface p-6 shadow-card">
         <div className="flex flex-wrap items-start justify-between gap-4">
           <div className="min-w-0 flex-1">
-            <h1 className="break-words text-2xl font-bold leading-tight sm:text-3xl">
+            <h1 className="break-words font-display text-[1.75rem] leading-[1.1] tracking-[-0.005em] sm:text-4xl">
               {decision.title}
             </h1>
             <div className="mt-3 flex flex-wrap items-center gap-2 text-sm">
@@ -442,7 +442,7 @@ export function DecisionDetail({ id }: { id: string }) {
               tabIndex={tab === name ? 0 : -1}
               onClick={() => setTab(name)}
               onKeyDown={(event) => onTabKey(event, index)}
-              className={`min-h-11 shrink-0 whitespace-nowrap border-b-2 px-3 text-sm ${
+              className={`min-h-11 shrink-0 whitespace-nowrap border-b-2 px-2 text-sm sm:px-3 ${
                 tab === name
                   ? "border-accent font-semibold text-ink"
                   : "border-transparent text-muted hover:text-ink"

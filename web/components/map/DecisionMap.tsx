@@ -72,7 +72,14 @@ export function DecisionMap() {
   const nodes = useMemo(() => layout(decisions, edges, today), [decisions, edges, today]);
   const summary = useMemo(() => summarize(decisions, today), [decisions, today]);
 
-  if (!ready) return <p className="text-muted">Loading the map…</p>;
+  // The heading paints with the server HTML; only the content waits for saved data.
+  if (!ready)
+    return (
+      <div className="grid gap-5">
+        <h1 className="font-display font-normal uppercase tracking-[-0.01em] text-4xl leading-none">Map</h1>
+        <p className="text-muted">Loading the map…</p>
+      </div>
+    );
 
   const unlinked = summary.openCount - nodes.filter((node) => !node.decision.resolvedDate).length;
 
@@ -80,7 +87,7 @@ export function DecisionMap() {
     <div className="grid grid-cols-[minmax(0,1fr)] gap-5">
       <div className="flex flex-wrap items-end justify-between gap-3">
         <div className="max-w-2xl">
-          <h1 className="font-display text-4xl font-bold uppercase leading-none">Map</h1>
+          <h1 className="font-display font-normal uppercase tracking-[-0.01em] text-4xl leading-none">Map</h1>
           <Why className="-ml-1.5" name="Where do the arrows come from?" label="How it works">
             Arrows show which decision is waiting on which. They come from blockers of the kind &ldquo;Another decision is blocking it&rdquo;.
           </Why>

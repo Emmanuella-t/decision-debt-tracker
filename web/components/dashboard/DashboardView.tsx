@@ -231,7 +231,7 @@ export function DashboardView() {
                 <div className="mb-3 flex items-baseline justify-between gap-2 border-b border-line-strong pb-2 max-md:sr-only">
                   <h2
                     id={`col-${column.value}`}
-                    className="font-display text-2xl font-bold uppercase leading-none tracking-[0.01em]"
+                    className="text-[13px] font-semibold uppercase leading-tight tracking-[0.08em]"
                   >
                     {column.label}
                   </h2>

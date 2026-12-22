@@ -17,7 +17,7 @@ export function ResolveMoment({ from }: { from: number }) {
         <span className="resolve-score num absolute left-0 top-0 text-6xl leading-none">{from}</span>
         <span className="resolve-made absolute left-0 top-0 flex items-center gap-2">
           <Mark size={48} closed />
-          <span className="text-2xl font-bold text-ink">Decided</span>
+          <span className="font-display text-3xl text-ink">Decided</span>
         </span>
       </p>
       <span className="relative block h-2 overflow-hidden rounded-full bg-line" aria-hidden="true">

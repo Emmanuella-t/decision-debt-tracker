@@ -1,22 +1,20 @@
 import type { Metadata, Viewport } from "next";
-import {
-  Atkinson_Hyperlegible_Next,
-  Big_Shoulders,
-  JetBrains_Mono,
-} from "next/font/google";
+import { Castoro, Host_Grotesk, JetBrains_Mono } from "next/font/google";
 import { AppShell } from "../components/shell/AppShell";
 import "./globals.css";
 
-const body = Atkinson_Hyperlegible_Next({
+// Body and UI: Host Grotesk (variable 300-800; we use 400-600, tabular figures by default).
+const body = Host_Grotesk({
   variable: "--font-body",
   subsets: ["latin"],
   display: "swap",
 });
 
-const display = Big_Shoulders({
+// Headlines and decision titles: Castoro at its one regular weight.
+const display = Castoro({
   variable: "--font-display-face",
   subsets: ["latin"],
-  weight: ["600", "700", "800"],
+  weight: ["400"],
   display: "swap",
 });
 

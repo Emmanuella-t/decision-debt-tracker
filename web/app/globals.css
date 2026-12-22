@@ -75,12 +75,21 @@ a {
   text-underline-offset: 3px;
 }
 
-/* Big numbers: condensed display face with figures that keep their width. */
+/* Big numbers: the sans with tabular figures, so ticking scores keep their width. */
 .num {
-  font-family: var(--font-display);
+  font-family: var(--font-sans);
   font-variant-numeric: tabular-nums lining-nums;
-  font-weight: 700;
-  letter-spacing: 0;
+  font-weight: 600;
+  letter-spacing: -0.01em;
+}
+
+/* Phones: body and UI text at least 16px. Small labels (text-xs, 12px) stay as they are. */
+@media (max-width: 640px) {
+  .text-sm,
+  .text-\[15px\] {
+    font-size: 1rem;
+    line-height: 1.5rem;
+  }
 }
 
 .mono-term {
