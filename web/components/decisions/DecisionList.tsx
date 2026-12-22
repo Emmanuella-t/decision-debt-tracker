@@ -42,15 +42,6 @@ export function DecisionList() {
       score: isValidRecord(decision) ? withDebt(decision, new Date()) : null,
     }));
 
-  // The heading paints with the server HTML; only the content waits for saved data.
-  if (!ready)
-    return (
-      <div className="grid gap-5">
-        <h1 className="font-display font-normal uppercase tracking-[-0.01em] text-4xl leading-none">All decisions</h1>
-        <p className="text-muted">Loading decisions…</p>
-      </div>
-    );
-
   return (
     <div className="grid grid-cols-[minmax(0,1fr)] gap-5">
       <div className="flex flex-wrap items-end justify-between gap-3">
@@ -85,8 +76,10 @@ export function DecisionList() {
         </div>
       </div>
 
+      {/* Same tree from the first paint: the empty line shows before data loads only in a fresh browser. */}
+      {!ready ? <p className="returning-only text-muted">Loading decisions…</p> : null}
       {rows.length === 0 ? (
-        <p className="rounded-card border border-dashed border-line-strong px-5 py-10 text-center text-muted">
+        <p className={`rounded-card border border-dashed border-line-strong px-5 py-10 text-center text-muted${ready ? "" : " fresh-only"}`}>
           {decisions.length === 0 ? "No decisions yet." : "No decisions match this view."}
         </p>
       ) : (

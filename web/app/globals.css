@@ -130,6 +130,8 @@ body { overflow-x: clip; }
 .fresh-only { display: none; }
 html[data-fresh] .fresh-only { display: block; }
 html[data-fresh] .returning-only { display: none; }
+.fresh-only-grid { display: none; }
+html[data-fresh] .fresh-only-grid { display: grid; }
 .living-ring {
   filter: drop-shadow(0 0 24px var(--glow)) drop-shadow(0 0 64px var(--glow));
   transition: filter 600ms ease;

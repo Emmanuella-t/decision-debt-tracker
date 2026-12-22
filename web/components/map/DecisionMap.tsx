@@ -72,15 +72,6 @@ export function DecisionMap() {
   const nodes = useMemo(() => layout(decisions, edges, today), [decisions, edges, today]);
   const summary = useMemo(() => summarize(decisions, today), [decisions, today]);
 
-  // The heading paints with the server HTML; only the content waits for saved data.
-  if (!ready)
-    return (
-      <div className="grid gap-5">
-        <h1 className="font-display font-normal uppercase tracking-[-0.01em] text-4xl leading-none">Map</h1>
-        <p className="text-muted">Loading the map…</p>
-      </div>
-    );
-
   const unlinked = summary.openCount - nodes.filter((node) => !node.decision.resolvedDate).length;
 
   return (
@@ -103,8 +94,11 @@ export function DecisionMap() {
         ) : null}
       </div>
 
+      {/* Same tree from the first paint: before saved data loads, the empty state shows only in a
+          browser the head script marked fresh; anyone else sees the loading line until it arrives. */}
+      {!ready ? <p className="returning-only text-muted">Loading the map…</p> : null}
       {edges.length === 0 ? (
-        <div className="grid justify-items-center gap-3 rounded-card border border-dashed border-line-strong bg-surface px-5 py-10 text-center">
+        <div className={cn("grid justify-items-center gap-3 rounded-card border border-dashed border-line-strong bg-surface px-5 py-10 text-center", !ready && "fresh-only-grid")}>
           <Mark size={48} />
           <p className="text-lg font-semibold">Nothing is waiting on another decision.</p>
           <Link href="/decisions" className="press inline-flex min-h-11 items-center rounded-lg bg-accent px-4 text-sm font-semibold text-white hover:bg-accent-strong">
