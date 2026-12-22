@@ -86,7 +86,7 @@ export function DecisionMap() {
   return (
     <div className="grid grid-cols-[minmax(0,1fr)] gap-5">
       <div className="flex flex-wrap items-end justify-between gap-3">
-        <div className="max-w-2xl">
+        <div className="max-w-2xl flex-1">
           <h1 className="font-display font-normal uppercase tracking-[-0.01em] text-4xl leading-none">Map</h1>
           <Why className="-ml-1.5" name="Where do the arrows come from?" label="How it works">
             Arrows show which decision is waiting on which. They come from blockers of the kind &ldquo;Another decision is blocking it&rdquo;.
