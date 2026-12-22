@@ -47,17 +47,48 @@ afterEach(() => {
 });
 
 describe("first visit", () => {
+  it("asks two ratings and projects the real score if it stays open", async () => {
+    const { projectDebt } = await import("../dashboard/FirstVisit");
+    await renderBoard();
+    fireEvent.change(screen.getByRole("textbox", { name: "What have you been putting off?" }), { target: { value: "Which laptop to buy" } });
+    fireEvent.click(screen.getByRole("button", { name: "Next" }));
+    expect(screen.getByRole("heading", { name: "How much does it matter?" })).toBeTruthy();
+    fireEvent.click(screen.getByRole("button", { name: "4 of 5" }));
+    expect(screen.getByRole("heading", { name: "How heavy does it feel?" })).toBeTruthy();
+    fireEvent.click(screen.getByRole("button", { name: "2 of 5" }));
+    expect(screen.getByText("If it stays open")).toBeTruthy();
+    const expected = projectDebt(4, 2);
+    for (const item of expected) expect(screen.getByText(item.when)).toBeTruthy();
+    expect(expected[3].score).toBeGreaterThan(expected[1].score);
+    const stored = window.localStorage.getItem("ddt.decisions.v3") ?? "";
+    expect(stored).toContain("Which laptop to buy");
+    expect(stored).toMatch(/"impact":4/);
+    expect(stored).toMatch(/"stress":2/);
+  });
+
+  it("keeps the app's title message and lets you skip the ratings", async () => {
+    await renderBoard();
+    fireEvent.click(screen.getByRole("button", { name: "Next" }));
+    expect(screen.getByRole("alert").textContent?.length).toBeGreaterThan(0);
+    fireEvent.change(screen.getByRole("textbox", { name: "What have you been putting off?" }), { target: { value: "Which laptop to buy" } });
+    fireEvent.click(screen.getByRole("button", { name: "Next" }));
+    fireEvent.click(screen.getByRole("button", { name: "Skip" }));
+    const stored = window.localStorage.getItem("ddt.decisions.v3") ?? "";
+    expect(stored).toContain("Which laptop to buy");
+    expect(stored).toMatch(/"impact":null/);
+  });
+
   it("offers two clear choices instead of an empty board", async () => {
     await renderBoard();
-    expect(screen.getByRole("heading", { name: "What decision is waiting on you?" })).toBeTruthy();
-    expect(screen.getByRole("button", { name: "Add a decision" })).toBeTruthy();
-    expect(screen.getByRole("button", { name: "Load sample team" })).toBeTruthy();
+    expect(screen.getByRole("heading", { name: "What have you been putting off?" })).toBeTruthy();
+    expect(screen.getByRole("textbox", { name: "What have you been putting off?" })).toBeTruthy();
+    expect(screen.getByRole("button", { name: "Or explore a sample team" })).toBeTruthy();
     expect(screen.queryByText(/Sample team\. Examples only/)).toBeNull();
   });
 
   it("loads the sample team, marks it as a sample, and shows it on the board", async () => {
     await renderBoard();
-    fireEvent.click(screen.getByRole("button", { name: "Load sample team" }));
+    fireEvent.click(screen.getByRole("button", { name: "Or explore a sample team" }));
     expect(screen.getByText("Sample team. Examples only.")).toBeTruthy();
     expect(screen.getByRole("heading", { name: "New" })).toBeTruthy();
     expect(screen.getByRole("heading", { name: "Under review" })).toBeTruthy();
@@ -112,7 +143,7 @@ describe("clearing the sample team", () => {
 
   it("removes the sample after confirming, and keeps it when you choose Keep it", async () => {
     await renderBoard();
-    fireEvent.click(screen.getByRole("button", { name: "Load sample team" }));
+    fireEvent.click(screen.getByRole("button", { name: "Or explore a sample team" }));
 
     fireEvent.click(screen.getByRole("button", { name: "Clear sample team" }));
     const dialog = screen.getByRole("dialog", { name: "Clear the sample team?" });
@@ -124,7 +155,7 @@ describe("clearing the sample team", () => {
     fireEvent.click(screen.getByRole("button", { name: "Clear sample team" }));
     fireEvent.click(within(screen.getByRole("dialog")).getByRole("button", { name: "Clear sample team" }));
     expect(screen.queryByText("Sample team. Examples only.")).toBeNull();
-    expect(screen.getByRole("heading", { name: "What decision is waiting on you?" })).toBeTruthy();
+    expect(screen.getByRole("heading", { name: "What have you been putting off?" })).toBeTruthy();
     expect(window.localStorage.getItem("ddt.sample.v1")).toBeNull();
   });
 });
@@ -132,7 +163,7 @@ describe("clearing the sample team", () => {
 describe("board on a phone", () => {
   it("switches stage with buttons that say which one is shown", async () => {
     await renderBoard();
-    fireEvent.click(screen.getByRole("button", { name: "Load sample team" }));
+    fireEvent.click(screen.getByRole("button", { name: "Or explore a sample team" }));
     const group = screen.getByRole("group", { name: "Show stage" });
     const buttons = within(group).getAllByRole("button");
     expect(buttons.map((button) => button.getAttribute("aria-pressed"))).toEqual(["true", "false", "false"]);

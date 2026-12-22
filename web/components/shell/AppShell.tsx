@@ -46,7 +46,7 @@ function TopBar() {
     <header className="sticky top-0 z-30 border-b border-line bg-surface/95 backdrop-blur-sm">
       <div className="mx-auto flex w-full max-w-[1360px] items-center gap-3 px-4 sm:px-6 lg:px-8">
         <Link href="/dashboard" className="press flex min-h-14 shrink-0 items-center gap-2.5 rounded-lg pr-2">
-          <Mark size={30} />
+          <Mark size={30} className="brand-mark" />
           <span className="font-display text-xl font-bold uppercase leading-none tracking-[0.01em] text-ink">
             Decision Debt <span className="hidden sm:inline">Tracker</span>
           </span>
