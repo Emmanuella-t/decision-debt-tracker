@@ -9,6 +9,7 @@ import type { Decision } from "../../lib/types";
 import { cleanText } from "../../lib/validation";
 import { Button } from "../ui/Button";
 import { Field, controlClass } from "../ui/Field";
+import { Why } from "../ui/Why";
 
 export type StepValues = { description: string; owner: string; followUpDate: string };
 
@@ -55,12 +56,12 @@ export function GuidanceCard({
 
   const blockerId = suggestion?.blockerId ?? action?.blockerId ?? null;
   const blocker = blockerId ? decision.blockers.find((item) => item.id === blockerId && item.status === "active") : undefined;
-  const shell = compact ? "rounded-2xl border border-teal/30 bg-teal-soft/50 p-4" : "rounded-card border border-teal/30 bg-teal-soft/50 p-5 sm:p-6";
+  const shell = compact ? "rounded-lg border border-accent/30 bg-accent-soft/50 p-4" : "rounded-card border border-accent/30 bg-accent-soft/50 p-5 sm:p-6";
 
   if (best.kind === "none") {
     return (
       <section className={shell}>
-        {heading ? <p className="text-xs font-semibold uppercase tracking-wide text-teal">{heading}</p> : null}
+        {heading ? <p className="text-sm font-semibold text-accent">{heading}</p> : null}
         <p className="mt-2 text-ink">{best.message}</p>
       </section>
     );
@@ -96,12 +97,14 @@ export function GuidanceCard({
 
   return (
     <section className={shell} aria-labelledby={`${ids}-text`}>
-      {heading ? <p className="text-xs font-semibold uppercase tracking-wide text-teal">{heading}</p> : null}
-      {blocker && !compact ? <p className="mt-1 text-sm text-muted">Holding it up: {blockerGuide(blocker.type).label}</p> : null}
+      {heading ? <p className="text-sm font-semibold text-accent">{heading}</p> : null}
+      {blocker && !compact ? <span className="sr-only">Holding it up: {blockerGuide(blocker.type).label}</span> : null}
       <p id={`${ids}-text`} className={`mt-2 break-words font-semibold leading-snug text-ink ${compact ? "text-base" : "text-xl"}`}>
         {text}
       </p>
-      <p className="mt-1 text-sm text-muted">{why}</p>
+      <Why className="-ml-1.5" name="Why this step?">
+        {why}
+      </Why>
       {action ? (
         <p className="mt-2 text-sm text-muted">
           {action.owner || "No one named"}
@@ -110,7 +113,7 @@ export function GuidanceCard({
         </p>
       ) : null}
       {suggestion?.similarTo ? (
-        <p className="mt-2 break-words text-xs text-muted">Similar to your step &ldquo;{suggestion.similarTo}&rdquo;. Dismiss this if it&apos;s the same.</p>
+        <p className="mt-2 break-words text-xs text-muted">Like &ldquo;{suggestion.similarTo}&rdquo;. Dismiss if the same.</p>
       ) : null}
 
       {mode === "answer" && suggestion?.ask ? (
@@ -180,7 +183,7 @@ export function GuidanceCard({
           ) : suggestion ? (
             <>
               <Button onClick={() => setMode(suggestion.ask ? "answer" : "step")}>
-                Work on this
+                Start
                 <ArrowRight className="h-4 w-4" aria-hidden="true" />
               </Button>
               <Button variant="ghost" onClick={() => handlers.onDismiss(suggestion)}>
@@ -191,12 +194,12 @@ export function GuidanceCard({
           ) : null}
           {onAddInfo && blocker?.type === "missing_information" ? (
             <Button variant="ghost" onClick={onAddInfo}>
-              Add supporting information
+              Add info
             </Button>
           ) : null}
           {onViewSteps ? (
             <Button variant="ghost" onClick={onViewSteps}>
-              View all steps
+              All steps
             </Button>
           ) : null}
         </div>

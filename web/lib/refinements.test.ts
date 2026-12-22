@@ -59,7 +59,7 @@ describe("concise, grounded guidance", () => {
 
     // Long free-text names aren't pasted in as if they were a person.
     const vague = savedBlocker({ type: "waiting_for_approval", description: "The budget", details: { approver: "Probably the CFO, but it might need to go to the board as well" } });
-    expect(guidanceFor(stored({ blockers: [vague] })).result.suggestions[0].text).toBe("Follow up with the person you noted on the budget.");
+    expect(guidanceFor(stored({ blockers: [vague] })).result.suggestions[0].text).toBe("Follow up with the person you're waiting on. You noted: the budget.");
 
     const disagreement = savedBlocker({ type: "stakeholder_disagreement", description: longGap });
     expect(guidanceFor(stored({ blockers: [disagreement] })).result.suggestions[0]).toMatchObject({ ask: { key: "participants" } });

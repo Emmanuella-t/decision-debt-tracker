@@ -2,7 +2,7 @@
 
 import { useRouter } from "next/navigation";
 import { useId, useState } from "react";
-import { ArrowRight } from "lucide-react";
+import { ArrowRight, CircleHelp, Hourglass, Lightbulb, Link2, Lock, Scale, Search, Users, type LucideIcon } from "lucide-react";
 import { QUICK_START_CHOICES } from "../../lib/blockers";
 import { TITLE_MAX } from "../../lib/constants";
 import { localTodayISO } from "../../lib/dates";
@@ -14,6 +14,17 @@ import { Button } from "../ui/Button";
 import { Dialog } from "../ui/Dialog";
 import { controlClass } from "../ui/Field";
 import { DecisionWizard } from "./DecisionWizard";
+
+/** Short labels for the quick-start choices. The stored blocker types come from the library, unchanged. */
+const SHORT: Record<string, { label: string; Icon: LucideIcon }> = {
+  information: { label: "Need info", Icon: Search },
+  waiting: { label: "Waiting", Icon: Hourglass },
+  options: { label: "Comparing", Icon: Scale },
+  alignment: { label: "Not aligned", Icon: Users },
+  dependency: { label: "Blocked", Icon: Link2 },
+  unsure: { label: "Unsure", Icon: CircleHelp },
+  nothing: { label: "Thinking", Icon: Lightbulb },
+};
 
 export function QuickStart({ onClose }: { onClose: () => void }) {
   const router = useRouter();
@@ -52,10 +63,10 @@ export function QuickStart({ onClose }: { onClose: () => void }) {
 
   return (
     <Dialog open title="New decision" onClose={onClose}>
-      <form className="grid gap-6" onSubmit={submit} noValidate>
+      <form className="grid grid-cols-[minmax(0,1fr)] gap-6" onSubmit={submit} noValidate>
         <div className="grid gap-2">
           <label htmlFor={`${ids}-title`} className="text-base font-semibold text-ink">
-            What are you trying to decide?
+            What are you deciding?
           </label>
           <textarea
             id={`${ids}-title`}
@@ -77,12 +88,12 @@ export function QuickStart({ onClose }: { onClose: () => void }) {
           ) : null}
         </div>
 
-        <fieldset className="grid gap-2" aria-describedby={errors.choice ? `${ids}-choice-error` : undefined}>
-          <legend className="mb-2 text-base font-semibold text-ink">What&apos;s holding you up?</legend>
+        <fieldset className="grid grid-cols-2 gap-2" aria-describedby={errors.choice ? `${ids}-choice-error` : undefined}>
+          <legend className="mb-2 text-base font-semibold text-ink">What&apos;s stuck?</legend>
           {QUICK_START_CHOICES.map((item) => (
             <label
               key={item.value}
-              className={`flex min-h-11 cursor-pointer items-center gap-3 rounded-2xl border px-4 py-2.5 text-sm ${choice === item.value ? "border-teal bg-teal-soft" : "border-line hover:bg-canvas"}`}
+              className={`flex min-h-11 cursor-pointer items-center gap-3 rounded-lg border px-3 py-2 text-sm ${choice === item.value ? "border-accent bg-accent-soft" : "border-line hover:bg-canvas"}`}
             >
               <input
                 type="radio"
@@ -94,7 +105,20 @@ export function QuickStart({ onClose }: { onClose: () => void }) {
                   setErrors((current) => ({ ...current, choice: undefined }));
                 }}
               />
-              <span className="text-ink">{item.label}</span>
+              {SHORT[item.value] ? (
+                <>
+                  {(() => {
+                    const { Icon } = SHORT[item.value];
+                    return <Icon size={16} className="shrink-0 text-muted" aria-hidden="true" />;
+                  })()}
+                  <span className="text-ink">
+                    {SHORT[item.value].label}
+                    <span className="sr-only">: {item.label}</span>
+                  </span>
+                </>
+              ) : (
+                <span className="text-ink">{item.label}</span>
+              )}
             </label>
           ))}
           {errors.choice ? (
@@ -104,18 +128,23 @@ export function QuickStart({ onClose }: { onClose: () => void }) {
           ) : null}
         </fieldset>
 
+        <p className="-mt-2 flex items-center gap-1.5 text-sm text-muted">
+          <Lock size={14} aria-hidden="true" />
+          Stays in this browser.
+        </p>
+
         {errors.form ? (
-          <p role="alert" className="rounded-2xl bg-[#fdecec] px-4 py-3 text-sm text-danger">
+          <p role="alert" className="rounded-lg bg-danger-soft px-4 py-3 text-sm text-danger">
             {errors.form}
           </p>
         ) : null}
 
         <div className="flex flex-wrap items-center justify-between gap-3">
           <Button variant="ghost" onClick={() => setAdvanced(draftFromAnswers())}>
-            Add more details
+            Details
           </Button>
           <Button type="submit" disabled={saving}>
-            {saving ? "Saving…" : "Help me move forward"}
+            {saving ? "Saving…" : "Next step"}
             <ArrowRight className="h-4 w-4" aria-hidden="true" />
           </Button>
         </div>

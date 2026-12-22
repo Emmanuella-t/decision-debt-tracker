@@ -85,7 +85,7 @@ export function Dialog({ open, title, description, onClose, children, wide }: Di
       <button
         type="button"
         aria-label="Close dialog"
-        className="absolute inset-0 bg-ink/30"
+        className="dialog-scrim absolute inset-0 bg-ink/40"
         onClick={onClose}
       />
       <div
@@ -95,15 +95,15 @@ export function Dialog({ open, title, description, onClose, children, wide }: Di
         aria-labelledby={titleId}
         aria-describedby={description ? descriptionId : undefined}
         tabIndex={-1}
-        className={`relative max-h-[min(92vh,860px)] w-full overflow-y-auto rounded-card border border-line bg-surface p-5 shadow-card outline-none sm:p-6 ${wide ? "max-w-2xl" : "max-w-lg"}`}
+        className={`dialog-panel relative max-h-[min(92vh,860px)] w-full overflow-y-auto rounded-card border border-line bg-surface p-5 shadow-lift outline-none sm:p-6 ${wide ? "max-w-2xl" : "max-w-lg"}`}
       >
         <div className="flex items-start justify-between gap-4">
           <div>
-            <h2 id={titleId} className="text-xl font-semibold tracking-tight text-ink">
+            <h2 id={titleId} className="font-display text-2xl leading-tight text-ink">
               {title}
             </h2>
             {description ? (
-              <p id={descriptionId} className="mt-1 text-sm leading-6 text-muted">
+              <p id={descriptionId} className="mt-1.5 text-[15px] leading-6 text-muted">
                 {description}
               </p>
             ) : null}
@@ -111,7 +111,7 @@ export function Dialog({ open, title, description, onClose, children, wide }: Di
           <button
             type="button"
             onClick={onClose}
-            className="min-h-11 rounded-xl px-3 text-sm font-medium text-muted hover:bg-canvas"
+            className="press min-h-11 shrink-0 rounded-lg px-3 text-sm font-medium text-muted hover:bg-canvas hover:text-ink"
           >
             Close
           </button>

@@ -226,16 +226,16 @@ function forBlocker(blocker: BlockerInput, input: GuidanceInput, upstream: Upstr
     case "waiting_for_approval": {
       const item = thing(blocker.description);
       const approver = party(d.approver);
-      const on = item ? ` on ${item}` : "";
+      const noted = item ? ` You noted: ${item}.` : "";
       if (d.approver && approver) {
         let why = `${ref} can't move until they respond.`;
         const waited = d.requested_on ? diffISODays(d.requested_on, today) : null;
         if (waited !== null && waited > 0) why += ` You asked ${waited} ${waited === 1 ? "day" : "days"} ago (${formatDisplayDate(d.requested_on)}).`;
-        primary("follow-up", `Follow up with ${approver}${on}.`, why, [...(item ? ["What you're waiting for"] : []), "Who you're waiting on", ...(d.requested_on ? ["When you asked"] : [])]);
+        primary("follow-up", `Follow up with ${approver}.${noted}`, why, [...(item ? ["What you're waiting for"] : []), "Who you're waiting on", ...(d.requested_on ? ["When you asked"] : [])]);
       } else if (d.approver) {
-        primary("follow-up", `Follow up with the person you noted${on}.`, `${ref} can't move until they respond.`, ["Who you're waiting on"]);
+        primary("follow-up", `Follow up with the person you're waiting on.${noted}`, `${ref} can't move until they respond.`, ["Who you're waiting on"]);
       } else if (described) {
-        start("approver", `Confirm who you're waiting on${item ? ` for ${item}` : ""}.`, "Then you know exactly who to follow up with.");
+        start("approver", `Confirm who you're waiting on.${noted}`, "Then you know exactly who to follow up with.");
       } else {
         start("approver", "Note who you're waiting on.", "Then you know exactly who to follow up with.");
       }

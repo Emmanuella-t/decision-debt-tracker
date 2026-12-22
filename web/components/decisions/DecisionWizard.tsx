@@ -1,5 +1,6 @@
 "use client";
 
+import { HeatBar } from "../ui/Heat";
 import { useEffect, useId, useMemo, useRef, useState } from "react";
 import { useRouter } from "next/navigation";
 import { Plus, Trash2 } from "lucide-react";
@@ -242,7 +243,7 @@ export function DecisionWizard({ open, decision, initialDraft, onClose }: Wizard
                 aria-current={index === step ? "step" : undefined}
                 className="block w-full py-2 text-left disabled:cursor-default"
               >
-                <span className={`block h-1.5 rounded-full ${index <= step ? "bg-teal" : "bg-line"}`} />
+                <span className={`block h-1.5 rounded-full ${index <= step ? "bg-accent" : "bg-line"}`} />
                 <span className="sr-only">
                   {label}, {index === step ? "current step" : index < step ? "go back to this step" : "upcoming"}
                 </span>
@@ -262,7 +263,7 @@ export function DecisionWizard({ open, decision, initialDraft, onClose }: Wizard
               label="The decision"
               required
               error={errors.title}
-              hint="Phrase it as the choice to be made, such as “Should we launch in November or January?”"
+              hint="Phrase it as a choice to make."
             >
               <input
                 id={`${formId}-title`}
@@ -275,12 +276,12 @@ export function DecisionWizard({ open, decision, initialDraft, onClose }: Wizard
               />
             </Field>
             {titleHint && !errors.title ? (
-              <p id={`${formId}-title-suggest`} className="-mt-2 rounded-2xl bg-teal-soft px-4 py-2 text-sm text-ink" aria-live="polite">
+              <p id={`${formId}-title-suggest`} className="-mt-2 rounded-lg bg-accent-soft px-4 py-2 text-sm text-ink" aria-live="polite">
                 Suggestion: {titleHint} You can keep it as it is.
               </p>
             ) : null}
             <div className="grid gap-4 sm:grid-cols-2">
-              <Field id={`${formId}-owner`} label="Decision owner" error={errors.owner} hint="Optional. A name for your reference. Nobody is notified.">
+              <Field id={`${formId}-owner`} label="Decision owner" error={errors.owner} hint="Optional. Nobody is notified.">
                 <input
                   id={`${formId}-owner`}
                   className={controlClass}
@@ -301,7 +302,7 @@ export function DecisionWizard({ open, decision, initialDraft, onClose }: Wizard
                   onChange={(event) => update("createdDate", event.target.value)}
                 />
               </Field>
-              <Field id={`${formId}-due`} label="Target decision date" error={errors.dueDate} hint="Optional. After this date it counts as overdue.">
+              <Field id={`${formId}-due`} label="Target decision date" error={errors.dueDate} hint="Optional. Overdue after this date.">
                 <input
                   id={`${formId}-due`}
                   type="date"
@@ -314,7 +315,7 @@ export function DecisionWizard({ open, decision, initialDraft, onClose }: Wizard
               </Field>
             </div>
             <Disclosure label="Context, department, and category (optional)" forceOpen={moreErrors}>
-              <Field id={`${formId}-description`} label="Context" error={errors.description} hint="Background that someone new would need.">
+              <Field id={`${formId}-description`} label="Context" error={errors.description} hint="What would someone new need?">
                 <textarea
                   id={`${formId}-description`}
                   className={`${controlClass} min-h-20`}
@@ -340,7 +341,7 @@ export function DecisionWizard({ open, decision, initialDraft, onClose }: Wizard
                     ))}
                   </select>
                 </Field>
-                <Field id={`${formId}-category`} label="Category" error={errors.category} hint="Such as Pricing or Hiring.">
+                <Field id={`${formId}-category`} label="Category" error={errors.category} hint="Like Pricing or Hiring.">
                   <input
                     id={`${formId}-category`}
                     className={controlClass}
@@ -355,10 +356,10 @@ export function DecisionWizard({ open, decision, initialDraft, onClose }: Wizard
         ) : null}
 
         {step === 1 ? (
-          <div className="grid gap-5">
+          <div className="grid grid-cols-[minmax(0,1fr)] gap-5">
             {editingResolved ? (
-              <p className="rounded-2xl bg-canvas px-4 py-3 text-sm text-muted">
-                This decision is resolved. To add blockers or change its stage, reopen it from the decision page.
+              <p className="rounded-lg bg-canvas px-4 py-3 text-sm text-muted">
+                Resolved. Reopen it to change blockers or stage.
               </p>
             ) : (
               <fieldset className="grid gap-2">
@@ -369,7 +370,7 @@ export function DecisionWizard({ open, decision, initialDraft, onClose }: Wizard
                     return (
                       <label
                         key={value}
-                        className={`inline-flex min-h-11 items-center gap-2 rounded-full border px-5 text-sm ${anyBlocker === value ? "border-teal bg-teal-soft font-medium" : "border-line"} ${disabled ? "opacity-60" : ""}`}
+                        className={`inline-flex min-h-11 items-center gap-2 rounded-full border px-5 text-sm ${anyBlocker === value ? "border-accent bg-accent-soft font-medium" : "border-line"} ${disabled ? "opacity-60" : ""}`}
                       >
                         <input
                           type="radio"
@@ -388,7 +389,7 @@ export function DecisionWizard({ open, decision, initialDraft, onClose }: Wizard
                   })}
                 </div>
                 {anyBlocker === "no" && editableBlockers.length === 0 ? (
-                  <p className="text-sm text-muted">That&apos;s fine. You can add a blocker later if one comes up.</p>
+                  <p className="text-sm text-muted">You can add one later.</p>
                 ) : null}
                 {editableBlockers.some(({ blocker }) => blocker.status === "active") ? (
                   <p className="text-sm text-muted">Remove the blockers below to choose “No”.</p>
@@ -426,7 +427,7 @@ export function DecisionWizard({ open, decision, initialDraft, onClose }: Wizard
                         key={guide.type}
                         type="button"
                         onClick={() => addBlocker(guide.type)}
-                        className="min-h-11 rounded-2xl border border-line px-4 py-3 text-left text-sm hover:border-teal/50 hover:bg-canvas"
+                        className="min-h-11 rounded-lg border border-line px-4 py-3 text-left text-sm hover:border-accent/50 hover:bg-canvas"
                       >
                         <span className="block font-medium text-ink">{guide.label}</span>
                         <span className="mt-0.5 block leading-5 text-muted">{guide.explanation}</span>
@@ -453,7 +454,7 @@ export function DecisionWizard({ open, decision, initialDraft, onClose }: Wizard
             ) : null}
 
             {clearedHistory.length > 0 ? (
-              <div className="rounded-2xl border border-line px-4 py-3 text-sm">
+              <div className="rounded-lg border border-line px-4 py-3 text-sm">
                 <p className="font-medium text-ink">Already cleared</p>
                 <ul className="mt-1 grid gap-1 text-muted">
                   {clearedHistory.map((blocker) => (
@@ -469,8 +470,7 @@ export function DecisionWizard({ open, decision, initialDraft, onClose }: Wizard
             {!editingResolved ? (
               <fieldset className="grid gap-2 border-t border-line pt-4">
                 <legend className="mb-1 pt-4 text-sm font-medium text-ink">Where does the decision stand?</legend>
-                <p className="-mt-1 text-sm text-muted">This is separate from blockers. A decision can be under review and blocked at the same time.</p>
-                <div className="grid gap-2 sm:grid-cols-3">
+                                <div className="grid gap-2 sm:grid-cols-3">
                   {[...OPEN_STAGES, { value: "resolved" as const, label: "Already decided", hint: "Record a decision that has been made." }]
                     .filter((option) => option.value !== "resolved" || !decision)
                     .map((option) => {
@@ -478,8 +478,8 @@ export function DecisionWizard({ open, decision, initialDraft, onClose }: Wizard
                       return (
                         <label
                           key={option.value}
-                          className={`flex min-h-11 items-start gap-2 rounded-2xl border px-3 py-2 text-sm ${
-                            draft.stage === option.value ? "border-teal bg-teal-soft" : "border-line"
+                          className={`flex min-h-11 items-start gap-2 rounded-lg border px-3 py-2 text-sm ${
+                            draft.stage === option.value ? "border-accent bg-accent-soft" : "border-line"
                           } ${disabled ? "opacity-60" : ""}`}
                         >
                           <input
@@ -532,7 +532,7 @@ export function DecisionWizard({ open, decision, initialDraft, onClose }: Wizard
             {guidance.suggestions.length > 0 ? (
               <section className="grid gap-3" aria-label="Suggested steps">
                 <p className="text-sm text-muted">
-                  Suggestions come from what you entered about the blockers. Review and edit before adding one; nothing is added on its own.
+                  Based on your blockers. Nothing is added until you confirm.
                 </p>
                 {guidance.suggestions.slice(0, 4).map((suggestion) => (
                   <SuggestionCard
@@ -554,7 +554,7 @@ export function DecisionWizard({ open, decision, initialDraft, onClose }: Wizard
               </section>
             ) : null}
             {guidance.gaps.length > 0 ? (
-              <ul className="grid gap-1 rounded-2xl bg-canvas px-4 py-3 text-sm text-muted">
+              <ul className="grid gap-1 rounded-lg bg-canvas px-4 py-3 text-sm text-muted">
                 {guidance.gaps.map((gap) => (
                   <li key={gap.blockerId}>{gap.message}</li>
                 ))}
@@ -562,7 +562,7 @@ export function DecisionWizard({ open, decision, initialDraft, onClose }: Wizard
             ) : null}
 
             {draft.actions.map((action, index) => (
-              <div key={action.id} className="grid gap-3 rounded-2xl border border-line p-4">
+              <div key={action.id} className="grid gap-3 rounded-lg border border-line p-4">
                 <Field id={`${formId}-action-${action.id}`} label={`Step ${index + 1}`} required error={errors[`actions.${index}.description`]}>
                   <input
                     id={`${formId}-action-${action.id}`}
@@ -673,7 +673,7 @@ export function DecisionWizard({ open, decision, initialDraft, onClose }: Wizard
       </Dialog>
 
       <Dialog open={confirmCancel} title="Discard unsaved changes?" onClose={() => setConfirmCancel(false)}>
-        <p className="text-sm leading-6 text-muted">Nothing has been saved yet. Your entries stay here until you save or discard them.</p>
+        <p className="text-sm leading-6 text-muted">Nothing is saved yet.</p>
         <div className="mt-5 flex justify-end gap-2">
           <Button variant="secondary" onClick={() => setConfirmCancel(false)}>
             Keep editing
@@ -693,7 +693,7 @@ export function DecisionWizard({ open, decision, initialDraft, onClose }: Wizard
       <Dialog
         open={Boolean(pendingBlocker)}
         title="Remove this blocker?"
-        description="If it was dealt with, keep it and use Clear blocker on the decision page, so the history shows how it was resolved."
+        description="Dealt with? Keep it and use Clear blocker instead."
         onClose={() => setPendingRemoval(null)}
       >
         <p className="text-sm text-ink">{pendingBlocker?.description}</p>
@@ -760,7 +760,7 @@ function BlockerEditor({
   }
 
   return (
-    <section aria-label={`Blocker: ${guide.label}`} className="grid gap-4 rounded-2xl border border-line p-4">
+    <section aria-label={`Blocker: ${guide.label}`} className="grid gap-4 rounded-lg border border-line p-4">
       <div className="flex flex-wrap items-end justify-between gap-2">
         <div className="min-w-0 flex-1">
           <Field id={`${base}-type`} label="Kind of blocker" error={err("type")}>
@@ -796,10 +796,10 @@ function BlockerEditor({
       </Field>
 
       {answered || hasFollowUpError ? (
-        <div className="grid gap-4 rounded-2xl bg-canvas p-4" aria-live="polite">
-          <p className="text-sm text-muted">A few follow-up questions. Answer what you know; mark the rest as not known yet.</p>
+        <div className="grid gap-4 rounded-lg bg-canvas p-4" aria-live="polite">
+          <p className="text-sm text-muted">Answer what you know.</p>
           {blocker.type === "dependency" && decisions.length > 0 ? (
-            <Field id={`${base}-upstream`} label="Is it a decision tracked here?" error={err("dependsOnDecisionId")} hint="Optional. Links to a decision saved in this browser.">
+            <Field id={`${base}-upstream`} label="Is it a decision tracked here?" error={err("dependsOnDecisionId")} hint="Optional. A decision saved here.">
               <select
                 id={`${base}-upstream`}
                 className={controlClass}
@@ -845,7 +845,7 @@ function BlockerEditor({
               {err("details")}
             </p>
           ) : null}
-          <Field id={`${base}-when`} label={guide.criteria.label} error={err("resolvesWhen")} hint="These are the clearing criteria. You'll check them before clearing the blocker.">
+          <Field id={`${base}-when`} label={guide.criteria.label} error={err("resolvesWhen")} hint="You'll check these before clearing it.">
             <textarea
               id={`${base}-when`}
               className={`${controlClass} min-h-16`}
@@ -930,10 +930,10 @@ function WorkAndImportance({
   }
 
   return (
-    <div className="grid gap-5">
+    <div className="grid grid-cols-[minmax(0,1fr)] gap-5">
       <div className="grid gap-3">
         <p className="text-sm leading-6 text-muted">
-          Projects, tasks, or launches that can&apos;t move until this is decided. Names used on other decisions are suggested so the same work is spelled the same way.
+          Work that can&apos;t move until this is decided.
         </p>
         <div className="flex flex-col gap-2 sm:flex-row sm:items-end">
           <div className="flex-1">
@@ -986,7 +986,7 @@ function WorkAndImportance({
             ))}
           </ul>
         ) : (
-          <p className="text-sm text-muted">Nothing listed. That&apos;s fine if nothing is waiting.</p>
+          <p className="text-sm text-muted">Nothing listed.</p>
         )}
         {listErrors.length > 0 ? (
           <p role="alert" className="text-sm text-danger">
@@ -996,9 +996,10 @@ function WorkAndImportance({
       </div>
 
       <Disclosure label="Impact, stress, and other details (optional)" forceOpen={importanceErrors}>
-        <p className="text-sm text-muted">Impact and stress feed the existing debt score and start at 3. The other fields are for your reference only.</p>
-        <RatingField label="Impact" hint="How much this decision affects the work. 1 is slight, 5 is major." value={draft.impact} error={errors.impact} onChange={(value) => onUpdate("impact", value)} />
-        <RatingField label="Stress" hint="How heavy it feels while it stays open. 1 is light, 5 is heavy." value={draft.stress} error={errors.stress} onChange={(value) => onUpdate("stress", value)} />
+        <p className="text-sm text-muted">Impact and stress set the score. The rest are notes.</p>
+        <RatingField label="Impact" hint="1 is slight, 5 is major." value={draft.impact} error={errors.impact} onChange={(value) => onUpdate("impact", value)} />
+        <RatingField label="Stress" hint="How heavy it feels. 1 light, 5 heavy." value={draft.stress} error={errors.stress} onChange={(value) => onUpdate("stress", value)} />
+        <ScorePreview createdDate={draft.createdDate} dueDate={draft.dueDate} impact={draft.impact} stress={draft.stress} />
         <div className="grid gap-4 sm:grid-cols-2">
           <Field id={`${formId}-urgency`} label="Urgency" error={errors.urgency}>
             <select id={`${formId}-urgency`} className={controlClass} value={draft.urgency} onChange={(event) => onUpdate("urgency", event.target.value as "" | Urgency)}>
@@ -1026,7 +1027,7 @@ function WorkAndImportance({
             </select>
           </Field>
         </div>
-        <Field id={`${formId}-exposure`} label="Rough amount at stake" error={errors.exposure} hint="Your own estimate in your currency, such as 25000. Not checked and not used in the score.">
+        <Field id={`${formId}-exposure`} label="Rough amount at stake" error={errors.exposure} hint="Your estimate, like 25000. Not used in the score.">
           <input
             id={`${formId}-exposure`}
             inputMode="decimal"
@@ -1108,7 +1109,7 @@ function Review({
       </ReviewSection>
 
       {draft.stage === "resolved" ? (
-        <div className="grid gap-4 rounded-2xl border border-line p-4">
+        <div className="grid gap-4 rounded-lg border border-line p-4">
           <p className="font-medium text-ink">Outcome</p>
           <Field id={`${formId}-resolved`} label="Decided on" required error={errors.resolvedDate}>
             <input
@@ -1141,22 +1142,22 @@ function Review({
         <ReviewRow label="Department" value={draft.department || "Not set"} />
         <ReviewRow label="Impact / stress" value={`${draft.impact ?? "Not rated"} / ${draft.stress ?? "Not rated"}`} />
         {score && !score.invalid ? (
-          <p className="rounded-2xl bg-canvas px-4 py-3 text-ink">
+          <p className="rounded-lg bg-canvas px-4 py-3 text-ink">
             Debt score so far: <span className="font-semibold tabular-nums">{score.debt}</span>. It measures how long a decision has been
             waiting, weighted by impact and stress, not how important it is. A new decision starts near 0 and grows while it stays open.
           </p>
         ) : draft.impact === null || draft.stress === null ? (
-          <p className="rounded-2xl bg-canvas px-4 py-3 text-muted">No debt score until impact and stress are both set.</p>
+          <p className="rounded-lg bg-canvas px-4 py-3 text-muted">No debt score until impact and stress are both set.</p>
         ) : null}
       </Disclosure>
 
       {remaining.length > 0 ? (
-        <div role="alert" className="rounded-2xl bg-[#fdecec] px-4 py-3 text-danger">
+        <div role="alert" className="rounded-lg bg-danger-soft px-4 py-3 text-danger">
           Fix these before saving: {remaining.map(([, message]) => message).join(" ")}
         </div>
       ) : null}
       {warnings.length > 0 ? (
-        <div className="rounded-2xl bg-[#fff6ee] px-4 py-3 text-warning-text">
+        <div className="rounded-lg bg-ember-soft px-4 py-3 text-warning-text">
           <p className="font-medium">Worth a look (you can still save)</p>
           <ul className="mt-1 list-disc pl-5">
             {warnings.map((warning) => (
@@ -1171,15 +1172,31 @@ function Review({
 
 function ReviewSection({ title, onEdit, children }: { title: string; onEdit: () => void; children: React.ReactNode }) {
   return (
-    <section className="grid gap-1 rounded-2xl border border-line px-4 py-3">
+    <section className="grid gap-1 rounded-lg border border-line px-4 py-3">
       <div className="flex items-center justify-between gap-2">
-        <h4 className="text-xs font-semibold uppercase tracking-wide text-muted">{title}</h4>
-        <button type="button" onClick={onEdit} className="min-h-11 rounded-xl px-3 text-sm font-medium text-teal hover:bg-canvas">
+        <h4 className="text-sm font-semibold text-muted">{title}</h4>
+        <button type="button" onClick={onEdit} className="min-h-11 rounded-xl px-3 text-sm font-medium text-accent hover:bg-canvas">
           Edit<span className="sr-only"> {title.toLowerCase()}</span>
         </button>
       </div>
       {children}
     </section>
+  );
+}
+
+/** Live preview of the score this decision would have today, from the app's real scoring code. */
+function ScorePreview({ createdDate, dueDate, impact, stress }: { createdDate: string; dueDate: string; impact: number | null; stress: number | null }) {
+  if (impact === null || stress === null) {
+    return <p className="rounded-lg bg-canvas px-4 py-3 text-sm text-muted">No debt score until impact and stress are both set.</p>;
+  }
+  const result = computeDebt({ createdDate, dueDate: dueDate || null, impact, stress });
+  if (result.invalid) return null;
+  return (
+    <div className="rounded-lg bg-canvas px-4 py-3" aria-live="polite">
+      <p className="text-sm font-medium text-ink">Score today: {result.debt}</p>
+      <HeatBar className="mt-2" score={result.debt} showNumber={false} />
+      <p className="mono-term mt-2">computeDebt() · open {result.daysOpen} days{result.overdueDays > 0 ? `, ${result.overdueDays} past target` : ""}</p>
+    </div>
   );
 }
 
@@ -1203,14 +1220,14 @@ function RatingField({
       <div className="flex flex-wrap gap-2">
         <label className="min-h-11">
           <input type="radio" className="peer sr-only" name={label} value="" checked={value === null} onChange={() => onChange(null)} />
-          <span className="inline-flex h-11 items-center justify-center rounded-2xl border border-line px-4 text-sm peer-checked:border-teal peer-checked:bg-teal peer-checked:text-white peer-focus-visible:ring-2 peer-focus-visible:ring-teal">
+          <span className="inline-flex h-11 items-center justify-center rounded-lg border border-control px-4 text-sm peer-checked:border-accent peer-checked:bg-accent peer-checked:text-white peer-focus-visible:ring-2 peer-focus-visible:ring-accent">
             Not rated
           </span>
         </label>
         {Array.from({ length: RATING_MAX - RATING_MIN + 1 }, (_, index) => RATING_MIN + index).map((rating) => (
           <label key={rating} className="min-h-11 min-w-11">
             <input type="radio" className="peer sr-only" name={label} value={rating} checked={value === rating} onChange={() => onChange(rating)} />
-            <span className="inline-flex h-11 w-11 items-center justify-center rounded-2xl border border-line peer-checked:border-teal peer-checked:bg-teal peer-checked:text-white peer-focus-visible:ring-2 peer-focus-visible:ring-teal">
+            <span className="inline-flex h-11 w-11 items-center justify-center rounded-lg border border-control peer-checked:border-accent peer-checked:bg-accent peer-checked:text-white peer-focus-visible:ring-2 peer-focus-visible:ring-accent">
               {rating}
             </span>
           </label>

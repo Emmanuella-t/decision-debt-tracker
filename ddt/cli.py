@@ -184,6 +184,18 @@ def main() -> int:
                         f"due={due}  {d.title}"
                     )
 
+            if args.all:
+                resolved = sorted(
+                    (d for d in decisions if d.resolved_date is not None),
+                    key=lambda d: (d.resolved_date, d.id),
+                    reverse=True,
+                )
+                print("Resolved decisions:")
+                if not resolved:
+                    print("  None.")
+                for d in resolved:
+                    print(f"  #{d.id} [{d.category}] resolved={d.resolved_date.isoformat()}  {d.title}")
+
             return 0
 
         # ---------------- SUMMARY ----------------

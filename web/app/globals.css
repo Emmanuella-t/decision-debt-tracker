@@ -1,26 +1,45 @@
 @import "tailwindcss";
 
+/*
+ * Brand: "heat". A decision starts cool and warms the longer it waits.
+ * Colour always repeats the score, and the number is always printed beside it.
+ */
 @theme {
-  --color-ink: #142a32;
-  --color-teal: #177c72;
-  --color-canvas: #f5f7f8;
-  --color-line: #e8eff1;
-  --color-warning: #d98b42;
-  --color-warning-text: #9a5a1e;
-  --color-muted: #5e7278;
-  --color-teal-soft: #e7f4f2;
-  --color-danger: #9f2d2d;
-  --color-success: #1b6b45;
+  --color-ink: #1b2238; /* Night Ledger */
+  --color-canvas: #f2f4f8; /* Fog */
   --color-surface: #ffffff;
-  --shadow-card: 0 10px 30px rgb(20 42 50 / 0.06);
-  --shadow-soft: 0 8px 24px rgb(20 42 50 / 0.05);
-  --radius-card: 1.75rem;
-  --ease-soft: cubic-bezier(0.22, 1, 0.36, 1);
-  --font-sans: var(--font-geist-sans), ui-sans-serif, system-ui, sans-serif;
+  --color-line: #dde2ec;
+  --color-line-strong: #c3cad8;
+  --color-control: #7f879c; /* form control borders, 3:1 on white */
+  --color-muted: #596179; /* Slate */
+  --color-accent: #3e64d8; /* Cool Start */
+  --color-accent-strong: #2f51bd;
+  --color-accent-soft: #e7edfb;
+  --color-ember: #d9482b; /* Ember: fills only */
+  --color-ember-text: #b13a20;
+  --color-ember-soft: #fcebe6;
+  --color-amber: #e5a23a; /* mid heat: fills only */
+  --color-warning: #e5a23a;
+  --color-warning-text: #b13a20;
+  --color-danger: #b3261e;
+  --color-danger-soft: #fbe9e8;
+  --color-success: #1f7a4d;
+
+  --radius-card: 0.75rem;
+  --shadow-card: 0 1px 2px rgb(27 34 56 / 0.06);
+  --shadow-soft: 0 1px 2px rgb(27 34 56 / 0.05);
+  --shadow-lift: 0 6px 18px -6px rgb(27 34 56 / 0.18);
+  --ease-soft: cubic-bezier(0.23, 1, 0.32, 1);
+  --ease-out: cubic-bezier(0.23, 1, 0.32, 1);
+
+  --font-sans: var(--font-body), ui-sans-serif, system-ui, sans-serif;
+  --font-display: var(--font-display-face), var(--font-body), ui-sans-serif, sans-serif;
+  --font-mono: var(--font-mono-face), ui-monospace, monospace;
 }
 
 html {
   scroll-behavior: smooth;
+  -webkit-text-size-adjust: 100%;
 }
 
 body {
@@ -28,6 +47,19 @@ body {
   background: var(--color-canvas);
   color: var(--color-ink);
   font-family: var(--font-sans);
+  font-size: 16px;
+  line-height: 1.5;
+}
+
+::selection {
+  background: var(--color-accent-soft);
+  color: var(--color-ink);
+}
+
+input,
+textarea,
+select {
+  caret-color: var(--color-accent);
 }
 
 :focus {
@@ -35,8 +67,141 @@ body {
 }
 
 :focus-visible {
-  outline: 2px solid var(--color-teal);
+  outline: 2px solid var(--color-accent);
   outline-offset: 3px;
+}
+
+a {
+  text-underline-offset: 3px;
+}
+
+/* Big numbers: the sans with tabular figures, so ticking scores keep their width. */
+.num {
+  font-family: var(--font-sans);
+  font-variant-numeric: tabular-nums lining-nums;
+  font-weight: 600;
+  letter-spacing: -0.01em;
+}
+
+/* Phones: body and UI text at least 16px. Small labels (text-xs, 12px) stay as they are. */
+@media (max-width: 640px) {
+  .text-sm,
+  .text-\[15px\] {
+    font-size: 1rem;
+    line-height: 1.5rem;
+  }
+}
+
+.mono-term {
+  font-family: var(--font-mono);
+  font-size: 0.75rem;
+  color: var(--color-muted);
+}
+
+/* Press feedback on anything pressable. */
+.press {
+  transition:
+    transform 160ms var(--ease-out),
+    background-color 160ms ease,
+    border-color 160ms ease,
+    color 160ms ease,
+    box-shadow 200ms ease;
+}
+.press:active:not(:disabled) {
+  transform: scale(0.97);
+}
+
+@media (hover: hover) and (pointer: fine) {
+  .lift:hover {
+    border-color: var(--color-line-strong);
+    box-shadow: var(--shadow-lift);
+    transform: translateY(-1px);
+  }
+}
+
+.heat-fill {
+  transition: width 320ms var(--ease-out);
+}
+
+/* First visit: the ring glows in the heat colour of what is typed or projected. */
+/* Headings that take focus when a step changes: no ring, the content itself changed. */
+[tabindex="-1"]:focus-visible { outline: none; }
+body { overflow-x: clip; }
+.fresh-only { display: none; }
+html[data-fresh] .fresh-only { display: block; }
+html[data-fresh] .returning-only { display: none; }
+.fresh-only-grid { display: none; }
+html[data-fresh] .fresh-only-grid { display: grid; }
+.living-ring {
+  filter: drop-shadow(0 0 24px var(--glow)) drop-shadow(0 0 64px var(--glow));
+  transition: filter 600ms ease;
+  animation: ring-breathe 5s ease-in-out infinite;
+  will-change: transform; /* rasterize the glow once; only the transform animates */
+}
+@keyframes ring-breathe {
+  50% { transform: scale(1.04); }
+}
+.card-in { animation: card-in 420ms var(--ease-out) both; }
+@keyframes card-in {
+  from { opacity: 0; transform: translateY(12px) scale(0.97); }
+}
+.float-in { animation: card-in 500ms var(--ease-out) 600ms both; }
+/* Sample team arriving: cards drop in, then glow three times in their heat colour. */
+.arrive li {
+  animation: card-in 420ms var(--ease-out) both, card-glow 3.2s ease-in-out 500ms 3;
+}
+.arrive li:nth-child(2) { animation-delay: 70ms, 570ms; }
+.arrive li:nth-child(3) { animation-delay: 130ms, 630ms; }
+.arrive section:nth-child(2) li { animation-delay: 90ms, 900ms; }
+.arrive section:nth-child(3) li { animation-delay: 160ms, 1300ms; }
+@keyframes card-glow {
+  50% { filter: drop-shadow(0 8px 22px color-mix(in oklab, var(--card-heat, #3e64d8) 55%, transparent)); }
+}
+
+/* Resolve moment: heat drains and cools to blue, the score drops away, the ring closes. */
+.resolve-heat {
+  width: var(--from-w);
+  background-color: var(--from-c);
+  transform-origin: left center;
+  animation: heat-cool 700ms cubic-bezier(0.77, 0, 0.175, 1) both;
+}
+@keyframes heat-cool {
+  55% {
+    background-color: #3e64d8;
+  }
+  to {
+    background-color: #3e64d8;
+    transform: scaleX(0);
+  }
+}
+.resolve-score {
+  color: var(--from-c);
+  animation: score-fall 480ms var(--ease-out) 150ms both;
+}
+@keyframes score-fall {
+  to {
+    opacity: 0;
+    transform: translateY(28px);
+  }
+}
+.resolve-moment .mark-gap {
+  stroke-dasharray: 1;
+  stroke-dashoffset: 1;
+  animation: ring-close 520ms var(--ease-out) 620ms both;
+}
+@keyframes ring-close {
+  to {
+    stroke-dashoffset: 0;
+  }
+}
+.resolve-made {
+  animation: made-in 360ms var(--ease-out) 900ms both;
+}
+@keyframes made-in {
+  from {
+    opacity: 0;
+    transform: translateY(-6px);
+  }
 }
 
 @media (prefers-reduced-motion: reduce) {
@@ -51,5 +216,43 @@ body {
     animation-iteration-count: 1 !important;
     transition-duration: 0.01ms !important;
     scroll-behavior: auto !important;
+  }
+
+  .press:active:not(:disabled),
+  .lift:hover {
+    transform: none;
+  }
+
+  .living-ring { animation: none; }
+
+  /* Skip straight to the end of the resolve moment. */
+  .resolve-moment *,
+  .resolve-moment .mark-gap {
+    animation-delay: 0s !important;
+  }
+}
+
+/* Dialogs: a short fade and rise, from where they appear. */
+.dialog-scrim {
+  transition: opacity 200ms ease;
+  @starting-style {
+    opacity: 0;
+  }
+}
+.dialog-panel {
+  transition:
+    opacity 220ms var(--ease-out),
+    transform 220ms var(--ease-out);
+  @starting-style {
+    opacity: 0;
+    transform: translateY(8px) scale(0.98);
+  }
+}
+
+/* Placeholder text at 4.5:1 or more on white. Fields on dark grounds set their own (utilities win). */
+@layer base {
+  ::placeholder {
+    color: #596179;
+    opacity: 1;
   }
 }

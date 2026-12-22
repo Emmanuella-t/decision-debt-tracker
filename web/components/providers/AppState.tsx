@@ -20,6 +20,7 @@ import {
   validateDisplayName,
   type Preferences,
 } from "../../lib/preferences";
+import { addSampleTeam, loadSampleIds, presentSampleIds, saveSampleIds, withoutSample } from "../../lib/sample-team";
 import type { Decision, DecisionDraft, Snapshot } from "../../lib/types";
 import { DecisionValidationError } from "../../lib/validation";
 
@@ -31,11 +32,18 @@ type AppStateValue = {
   snapshots: Snapshot[];
   preferences: Preferences;
   notice: string | null;
+  /** Warnings about saved data stay until dismissed; confirmations clear when the page changes. */
+  noticeSticky: boolean;
   dismissNotice: () => void;
   saveDecision: (draft: DecisionDraft, options: { id?: string; submissionId: string; message?: string }) => Decision;
   resolveDecision: (id: string, input: ResolveInput, submissionId: string) => Decision;
   reopenDecision: (id: string, reason: string, submissionId: string) => Decision;
   setDisplayName: (name: string) => string | null;
+  /** Ids of saved decisions that came from the sample team. */
+  sampleIds: string[];
+  loadSample: () => void;
+  clearSample: () => void;
+  deleteAll: () => void;
 };
 
 const AppStateContext = createContext<AppStateValue | null>(null);
@@ -59,7 +67,13 @@ export function AppStateProvider({ children }: { children: React.ReactNode }) {
   const [decisions, setDecisions] = useState<Decision[]>([]);
   const [snapshots, setSnapshots] = useState<Snapshot[]>([]);
   const [preferences, setPreferences] = useState<Preferences>({ displayName: "" });
-  const [notice, setNotice] = useState<string | null>(null);
+  const [notice, setNoticeText] = useState<string | null>(null);
+  const [noticeSticky, setNoticeSticky] = useState(false);
+  const setNotice = (message: string | null, sticky = false) => {
+    setNoticeText(message);
+    setNoticeSticky(sticky);
+  };
+  const [sampleIds, setSampleIds] = useState<string[]>([]);
   const submissions = useRef(new Set<string>());
 
   useEffect(() => {
@@ -67,9 +81,10 @@ export function AppStateProvider({ children }: { children: React.ReactNode }) {
     const handle = window.setTimeout(() => {
       const result = loadDecisionStore();
       setDecisions(result.decisions);
+      setSampleIds(presentSampleIds(result.decisions, loadSampleIds()));
       setSnapshots(loadSnapshots());
       setPreferences(loadPreferences());
-      setNotice(loadNotice(result));
+      setNotice(loadNotice(result), true);
       setReady(true);
     }, 0);
     return () => window.clearTimeout(handle);
@@ -128,12 +143,40 @@ export function AppStateProvider({ children }: { children: React.ReactNode }) {
       return found;
     }
 
+    /** Saves a whole new list, then reads it back with the normal loader so links to removed decisions are cleared. */
+    function replaceAll(next: Decision[], ids: string[], message: string) {
+      try {
+        saveDecisions(next);
+        saveSampleIds(ids);
+      } catch {
+        setNotice("The change could not be stored in this browser. Storage may be full or blocked.", true);
+        return;
+      }
+      const reloaded = loadDecisionStore().decisions;
+      setDecisions(reloaded);
+      setSampleIds(presentSampleIds(reloaded, ids));
+      setNotice(message);
+    }
+
     return {
       ready,
+      sampleIds,
+      loadSample: () => {
+        if (sampleIds.length > 0) return;
+        const { next, ids } = addSampleTeam(decisions, localTodayISO());
+        replaceAll(next, ids, `Sample team loaded: ${ids.length} decisions.`);
+      },
+      clearSample: () => {
+        replaceAll(withoutSample(decisions, sampleIds), [], "Sample team cleared. Decisions you added yourself are still here.");
+      },
+      deleteAll: () => {
+        replaceAll([], [], "All decisions in this browser were deleted.");
+      },
       decisions,
       snapshots,
       preferences,
       notice,
+      noticeSticky,
       dismissNotice: () => setNotice(null),
       saveDecision: (draft, options) =>
         guarded(options.submissionId, () => {
@@ -162,7 +205,7 @@ export function AppStateProvider({ children }: { children: React.ReactNode }) {
         return null;
       },
     };
-  }, [decisions, notice, preferences, ready, snapshots]);
+  }, [decisions, notice, noticeSticky, preferences, ready, sampleIds, snapshots]);
 
   return <AppStateContext.Provider value={value}>{children}</AppStateContext.Provider>;
 }

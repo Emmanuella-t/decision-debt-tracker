@@ -193,12 +193,12 @@ describe("B2 guidance engine", () => {
   it("stays grounded: no invented approvers, and sentence-like answers are quoted as written", () => {
     const approval = savedBlocker({ id: "b2", type: "waiting_for_approval", description: "The revised budget", details: {} });
     const { result } = guidanceFor(stored({ blockers: [approval] }));
-    expect(result.suggestions[0].text).toBe("Confirm who you're waiting on for the revised budget.");
+    expect(result.suggestions[0].text).toBe("Confirm who you're waiting on. You noted: the revised budget.");
     expect(result.suggestions[0].ask?.key).toBe("approver");
 
     const named = savedBlocker({ id: "b3", type: "waiting_for_approval", description: "The revised budget", details: { approver: "Finance lead", requested_on: "2026-10-05" } });
     const followUp = guidanceFor(stored({ blockers: [named] })).result.suggestions[0];
-    expect(followUp.text).toBe("Follow up with Finance lead on the revised budget.");
+    expect(followUp.text).toBe("Follow up with Finance lead. You noted: the revised budget.");
     expect(followUp.why).toContain("10 days ago");
     expect(followUp.ask).toBeUndefined();
   });
