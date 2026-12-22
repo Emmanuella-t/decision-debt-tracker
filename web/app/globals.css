@@ -246,3 +246,11 @@ html[data-fresh] .returning-only { display: none; }
     transform: translateY(8px) scale(0.98);
   }
 }
+
+/* Placeholder text at 4.5:1 or more on white. Fields on dark grounds set their own (utilities win). */
+@layer base {
+  ::placeholder {
+    color: #596179;
+    opacity: 1;
+  }
+}
