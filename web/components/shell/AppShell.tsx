@@ -2,7 +2,7 @@
 
 import Link from "next/link";
 import { usePathname } from "next/navigation";
-import { useState } from "react";
+import { useEffect, useRef, useState } from "react";
 import { Plus, X } from "lucide-react";
 import { cn } from "../../lib/cn";
 import { Mark } from "../brand/Mark";
@@ -151,7 +151,15 @@ function SampleBanner() {
 }
 
 function Notice() {
-  const { notice, dismissNotice } = useAppState();
+  const { notice, noticeSticky, dismissNotice } = useAppState();
+  const pathname = usePathname();
+  const shownOn = useRef(pathname);
+  // A confirmation belongs to the page where it happened; it clears when you move on.
+  useEffect(() => {
+    if (pathname === shownOn.current) return;
+    shownOn.current = pathname;
+    if (notice && !noticeSticky) dismissNotice();
+  }, [pathname, notice, noticeSticky, dismissNotice]);
   if (!notice) return null;
   return (
     <div

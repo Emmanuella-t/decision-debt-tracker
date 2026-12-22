@@ -32,6 +32,8 @@ type AppStateValue = {
   snapshots: Snapshot[];
   preferences: Preferences;
   notice: string | null;
+  /** Warnings about saved data stay until dismissed; confirmations clear when the page changes. */
+  noticeSticky: boolean;
   dismissNotice: () => void;
   saveDecision: (draft: DecisionDraft, options: { id?: string; submissionId: string; message?: string }) => Decision;
   resolveDecision: (id: string, input: ResolveInput, submissionId: string) => Decision;
@@ -65,7 +67,12 @@ export function AppStateProvider({ children }: { children: React.ReactNode }) {
   const [decisions, setDecisions] = useState<Decision[]>([]);
   const [snapshots, setSnapshots] = useState<Snapshot[]>([]);
   const [preferences, setPreferences] = useState<Preferences>({ displayName: "" });
-  const [notice, setNotice] = useState<string | null>(null);
+  const [notice, setNoticeText] = useState<string | null>(null);
+  const [noticeSticky, setNoticeSticky] = useState(false);
+  const setNotice = (message: string | null, sticky = false) => {
+    setNoticeText(message);
+    setNoticeSticky(sticky);
+  };
   const [sampleIds, setSampleIds] = useState<string[]>([]);
   const submissions = useRef(new Set<string>());
 
@@ -77,7 +84,7 @@ export function AppStateProvider({ children }: { children: React.ReactNode }) {
       setSampleIds(presentSampleIds(result.decisions, loadSampleIds()));
       setSnapshots(loadSnapshots());
       setPreferences(loadPreferences());
-      setNotice(loadNotice(result));
+      setNotice(loadNotice(result), true);
       setReady(true);
     }, 0);
     return () => window.clearTimeout(handle);
@@ -142,7 +149,7 @@ export function AppStateProvider({ children }: { children: React.ReactNode }) {
         saveDecisions(next);
         saveSampleIds(ids);
       } catch {
-        setNotice("The change could not be stored in this browser. Storage may be full or blocked.");
+        setNotice("The change could not be stored in this browser. Storage may be full or blocked.", true);
         return;
       }
       const reloaded = loadDecisionStore().decisions;
@@ -169,6 +176,7 @@ export function AppStateProvider({ children }: { children: React.ReactNode }) {
       snapshots,
       preferences,
       notice,
+      noticeSticky,
       dismissNotice: () => setNotice(null),
       saveDecision: (draft, options) =>
         guarded(options.submissionId, () => {
@@ -197,7 +205,7 @@ export function AppStateProvider({ children }: { children: React.ReactNode }) {
         return null;
       },
     };
-  }, [decisions, notice, preferences, ready, sampleIds, snapshots]);
+  }, [decisions, notice, noticeSticky, preferences, ready, sampleIds, snapshots]);
 
   return <AppStateContext.Provider value={value}>{children}</AppStateContext.Provider>;
 }

@@ -306,7 +306,7 @@ function Figure({
           <span className="sr-only">: how it&apos;s worked out</span>
         </button>
       </h2>
-      <p className="mt-auto pt-3">
+      <p className="pt-3">
         <span className="num text-4xl leading-none sm:text-5xl xl:text-6xl">
           {value}
         </span>
