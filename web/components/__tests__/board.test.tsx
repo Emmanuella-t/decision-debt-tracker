@@ -193,3 +193,24 @@ describe("resolve moment and Why", () => {
     expect(screen.getByText("Days past target, then score, then impact.")).toBeTruthy();
   });
 });
+
+describe("icon hints", () => {
+  it("shows the tip on hover and on a long press, with the full words for screen readers", async () => {
+    const { Late } = await import("../ui/Late");
+    const { container } = render(<Late days={17} />);
+    const hint = container.firstElementChild as HTMLElement;
+    expect(hint.textContent).toContain("17d late");
+    expect(hint.textContent).toContain("(17 days past target)");
+    fireEvent.pointerEnter(hint, { pointerType: "mouse" });
+    expect(screen.getByText("Days past the target date")).toBeTruthy();
+    fireEvent.pointerLeave(hint, { pointerType: "mouse" });
+    expect(screen.queryByText("Days past the target date")).toBeNull();
+    vi.useFakeTimers();
+    fireEvent(hint, Object.assign(new MouseEvent("pointerdown", { bubbles: true }), { pointerType: "touch" }));
+    act(() => {
+      vi.advanceTimersByTime(500);
+    });
+    expect(screen.getByText("Days past the target date")).toBeTruthy();
+    vi.useRealTimers();
+  });
+});

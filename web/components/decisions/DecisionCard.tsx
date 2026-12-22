@@ -7,6 +7,7 @@ import type { Decision } from "../../lib/types";
 import { cn } from "../../lib/cn";
 import { Clock, Flag, Hourglass } from "lucide-react";
 import { HeatBar } from "../ui/Heat";
+import { Hint } from "../ui/Hint";
 import { Late } from "../ui/Late";
 
 function days(n: number) {
@@ -48,25 +49,28 @@ export function DecisionCard({
       <span className="block text-[15px] font-semibold leading-snug text-ink group-hover:underline">{decision.title}</span>
       <HeatBar className="mt-3" score={decision.debt} scored={decision.scored} />
       <span className="mt-2.5 flex flex-wrap items-center gap-x-3 gap-y-1 text-sm text-muted">
-        <span className="inline-flex items-center gap-1">
+        <Hint tip="Days since it was added">
           <Clock size={14} aria-hidden="true" />
-          {decision.daysOpen}d<span className="sr-only"> open ({days(decision.daysOpen)})</span>
-        </span>
+          <span className="whitespace-nowrap">
+            {decision.daysOpen}d open<span className="sr-only"> ({days(decision.daysOpen)})</span>
+          </span>
+        </Hint>
         {decision.overdueDays > 0 ? (
           <Late days={decision.overdueDays} />
         ) : decision.dueDate ? (
-          <span className="inline-flex items-center gap-1">
+          <Hint tip="Target date">
             <Flag size={14} aria-hidden="true" />
-            <span className="sr-only">Target </span>
-            {formatDisplayDate(decision.dueDate)}
-          </span>
+            <span className="whitespace-nowrap">Target {formatDisplayDate(decision.dueDate)}</span>
+          </Hint>
         ) : null}
       </span>
       {waiting ? (
         <span className="mt-2 flex items-start gap-1.5 text-sm text-ink">
-          <Hourglass size={14} className="mt-[3px] shrink-0 text-muted" aria-hidden="true" />
+          <Hint tip="What it's waiting on" className="mt-[3px] shrink-0 text-muted">
+            <Hourglass size={14} aria-hidden="true" />
+          </Hint>
           <span className="min-w-0">
-            <span className="sr-only">Waiting on </span>
+            <span className={waiting.startsWith("\u201c") ? "text-muted" : "sr-only"}>Waiting on </span>
             {waiting}
           </span>
         </span>

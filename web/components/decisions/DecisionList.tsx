@@ -10,6 +10,7 @@ import { QuickStart } from "./QuickStart";
 import { Check, OctagonAlert } from "lucide-react";
 import { HeatBar } from "../ui/Heat";
 import { Late, StagePips } from "../ui/Late";
+import { Hint } from "../ui/Hint";
 
 export function DecisionList() {
   const { ready, decisions } = useAppState();
@@ -96,11 +97,12 @@ export function DecisionList() {
                       <StagePips step={decision.stage === "new" ? 0 : decision.stage === "under_review" ? 1 : 2} label={STAGE_LABELS[decision.stage]} />
                     )}
                     {isBlocked(decision) ? (
-                      <span className="inline-flex items-center gap-1 font-medium text-ember-text">
+                      <Hint tip="Open blockers holding it up" className="font-medium text-ember-text">
                         <OctagonAlert size={14} aria-hidden="true" />
-                        {activeBlockers(decision).length}
-                        <span className="sr-only"> {activeBlockers(decision).length === 1 ? "blocker" : "blockers"}</span>
-                      </span>
+                        <span className="whitespace-nowrap">
+                          {activeBlockers(decision).length} {activeBlockers(decision).length === 1 ? "blocker" : "blockers"}
+                        </span>
+                      </Hint>
                     ) : null}
                     {decision.department || decision.category ? <span>{decision.department || decision.category}</span> : null}
                     {decision.resolvedDate ? <span>{formatDisplayDate(decision.resolvedDate)}</span> : null}

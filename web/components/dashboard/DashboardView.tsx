@@ -75,7 +75,7 @@ export function DashboardView() {
                     <span className="num w-4 shrink-0 text-lg text-muted">{index + 1}</span>
                     <span className="min-w-0 flex-1 truncate text-[15px] font-medium">{decision.title}</span>
                     {decision.overdueDays > 0 ? (
-                      <Late days={decision.overdueDays} className="hidden text-sm sm:inline-flex" />
+                      <Late days={decision.overdueDays} align="end" className="text-sm max-sm:hidden" />
                     ) : null}
                     <span className="flex shrink-0 items-center gap-1.5">
                       <span className="h-2.5 w-2.5 rounded-full" style={{ backgroundColor: heatColor(decision.debt) }} aria-hidden="true" />
